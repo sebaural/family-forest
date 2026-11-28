@@ -10,8 +10,9 @@ type Key = "digestEnabled" | "inviteAcceptedNotify";
 const OPTIONS: { key: Key; label: string; description: string }[] = [
   {
     key: "digestEnabled",
-    label: "Daily activity digest email",
-    description: "Once a day (08:00 UTC), a summary of changes others made in your trees. Skipped when nothing changed.",
+    label: "Weekly activity digest email",
+    description:
+      "Once a week (Mondays, 08:00 UTC), a summary of all changes made in trees you own, including your own. Skipped when nothing changed.",
   },
   {
     key: "inviteAcceptedNotify",
@@ -43,7 +44,7 @@ export function NotificationSettings() {
   return (
     <SettingsSection legend="Email notifications" description="Changes are saved automatically.">
       <ul className="space-y-4">
-        {OPTIONS.map((option) => {
+        {OPTIONS.filter((option) => option.key !== "digestEnabled" || data.ownsTree).map((option) => {
           const checked = data[option.key];
           const descriptionId = `${option.key}-description`;
           return (

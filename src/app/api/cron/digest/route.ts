@@ -5,7 +5,8 @@ import { runDigest } from "@/server/digest";
 export const dynamic = "force-dynamic";
 
 /**
- * Daily Vercel Cron at 08:00 UTC (vercel.json): the activity digest email.
+ * Weekly Vercel Cron, Mondays 08:00 UTC (vercel.json): the activity digest
+ * email, sent to tree owners only.
  * `?dryRun=1` returns who would get what, without sending.
  */
 export async function GET(request: NextRequest) {

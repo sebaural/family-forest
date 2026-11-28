@@ -165,7 +165,7 @@ export function sendDigestEmail(input: {
   const total = input.trees.reduce((sum, tree) => sum + tree.entries.length + tree.more, 0);
   return sendTemplate({
     to: input.to,
-    subject: `Your FamilyForest digest: ${total} ${total === 1 ? "change" : "changes"}`,
+    subject: `Your weekly FamilyForest digest: ${total} ${total === 1 ? "change" : "changes"}`,
     label: "digest",
     element: createElement(DigestEmail, {
       name: input.name,

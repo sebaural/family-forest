@@ -30,6 +30,7 @@ const profileSelect = {
   inviteAcceptedNotify: true,
   onboardingStep: true,
   accounts: { select: { provider: true } },
+  _count: { select: { trees: true } },
 } as const;
 
 export const userRouter = router({
@@ -45,13 +46,15 @@ export const userRouter = router({
       where: { id: ctx.session.user.id },
       select: profileSelect,
     });
-    const { password, accounts, image, avatarUrl, ...rest } = user;
+    const { password, accounts, image, avatarUrl, _count, ...rest } = user;
     return {
       ...rest,
       /** What to show: the uploaded avatar, else the OAuth provider's picture. */
       avatar: userPicture({ avatarUrl, image }),
       hasUploadedAvatar: avatarUrl !== null,
       hasPassword: password !== null,
+      /** Owns at least one tree, so the weekly digest applies to them. */
+      ownsTree: _count.trees > 0,
       providers: Array.from(new Set(accounts.map((account) => account.provider))),
     };
   }),

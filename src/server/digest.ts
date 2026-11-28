@@ -3,8 +3,8 @@ import type { DigestTree } from "@/emails/DigestEmail";
 import { db } from "@/lib/db";
 import { appUrl, sendDigestEmail } from "@/lib/email";
 
-const DIGEST_WINDOW_MS = 24 * 60 * 60 * 1000;
-const ENTRIES_PER_TREE = 10;
+const DIGEST_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+const ENTRIES_PER_TREE = 20;
 
 export interface DigestPlanEntry {
   userId: string;
@@ -21,34 +21,44 @@ export interface DigestResult {
   dryRun: boolean;
 }
 
-function timeUtc(date: Date): string {
-  return `${date.toISOString().slice(11, 16)} UTC`;
+/** e.g. "Nov 27, 17:03 UTC": entries span a week, so the date matters. */
+function whenUtc(date: Date): string {
+  const formatted = date.toLocaleString("en-US", {
+    timeZone: "UTC",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  return `${formatted} UTC`;
 }
 
 /**
- * Daily digest: for each tree with activity in the last 24 hours, emails its
- * owner and collaborators who have the digest on. Entries a person made
- * themselves are left out, so nobody is told about their own changes, and
- * people with nothing left aren't emailed.
+ * Weekly digest: for each tree with activity in the last 7 days, emails its
+ * owner if they have the digest on. Only owners get it, because the activity
+ * log is owner-only in the app; collaborators (Editors, Viewers) never do.
+ * It lists every change in the tree, the owner's own included; trees with no
+ * activity in the window are skipped, so owners with nothing to report aren't
+ * emailed.
  */
 export async function runDigest(options: { dryRun?: boolean; now?: Date } = {}): Promise<DigestResult> {
   const now = options.now ?? new Date();
   const since = new Date(now.getTime() - DIGEST_WINDOW_MS);
 
   const trees = await db.familyTree.findMany({
-    where: { activity: { some: { createdAt: { gte: since, lt: now } } } },
+    where: {
+      owner: { digestEnabled: true },
+      activity: { some: { createdAt: { gte: since, lt: now } } },
+    },
     select: {
       id: true,
       name: true,
       owner: { select: { id: true, email: true, name: true, digestEnabled: true } },
-      collaborators: {
-        where: { approvedAt: { not: null } },
-        select: { user: { select: { id: true, email: true, name: true, digestEnabled: true } } },
-      },
       activity: {
         where: { createdAt: { gte: since, lt: now } },
         orderBy: { createdAt: "asc" },
-        select: { actorId: true, description: true, createdAt: true },
+        select: { description: true, createdAt: true },
       },
     },
   });
@@ -57,23 +67,20 @@ export async function runDigest(options: { dryRun?: boolean; now?: Date } = {}):
   const byRecipient = new Map<string, { person: Person; trees: (DigestTree & { treeId: string })[] }>();
 
   for (const tree of trees) {
-    const people = [tree.owner, ...tree.collaborators.map((c) => c.user)];
-    for (const person of people) {
-      if (!person.digestEnabled) continue;
-      const others = tree.activity.filter((entry) => entry.actorId !== person.id);
-      if (others.length === 0) continue;
+    const person = tree.owner;
+    const entries = tree.activity;
+    if (entries.length === 0) continue;
 
-      const shown = others.slice(-ENTRIES_PER_TREE);
-      const recipient = byRecipient.get(person.id) ?? { person, trees: [] };
-      recipient.trees.push({
-        treeId: tree.id,
-        treeName: tree.name,
-        treeUrl: appUrl(`/tree/${tree.id}`),
-        entries: shown.map((entry) => ({ description: entry.description, at: timeUtc(entry.createdAt) })),
-        more: others.length - shown.length,
-      });
-      byRecipient.set(person.id, recipient);
-    }
+    const shown = entries.slice(-ENTRIES_PER_TREE);
+    const recipient = byRecipient.get(person.id) ?? { person, trees: [] };
+    recipient.trees.push({
+      treeId: tree.id,
+      treeName: tree.name,
+      treeUrl: appUrl(`/tree/${tree.id}`),
+      entries: shown.map((entry) => ({ description: entry.description, at: whenUtc(entry.createdAt) })),
+      more: entries.length - shown.length,
+    });
+    byRecipient.set(person.id, recipient);
   }
 
   const recipients = Array.from(byRecipient.values());

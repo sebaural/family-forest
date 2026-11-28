@@ -19,10 +19,10 @@ export default function DigestEmail({ name, trees, settingsUrl }: DigestEmailPro
   const total = trees.reduce((sum, tree) => sum + tree.entries.length + tree.more, 0);
   return (
     <EmailLayout
-      preview={`${total} ${total === 1 ? "change" : "changes"} in your family trees yesterday.`}
-      footerNote={`You get this daily digest because it's on in your notification settings: ${settingsUrl}`}
+      preview={`${total} ${total === 1 ? "change" : "changes"} in your family trees this past week.`}
+      footerNote={`You get this weekly digest because it's on in your notification settings: ${settingsUrl}`}
     >
-      <Text style={textStyle}>{name ? `Hi ${name},` : "Hi,"} here is what changed in the last 24 hours.</Text>
+      <Text style={textStyle}>{name ? `Hi ${name},` : "Hi,"} here is what changed in your trees in the last 7 days.</Text>
       {trees.map((tree) => (
         <Section key={tree.treeUrl} style={{ marginBottom: "20px" }}>
           <Heading as="h2" style={{ color: "#111827", fontSize: "16px", margin: "0 0 8px" }}>
@@ -50,8 +50,8 @@ DigestEmail.PreviewProps = {
       treeName: "The Stone Family",
       treeUrl: "http://localhost:3000/tree/abc",
       entries: [
-        { description: "George added Mary Stone (1945–2019)", at: "14:02 UTC" },
-        { description: "George linked Mary Stone as spouse of David Stone", at: "14:03 UTC" },
+        { description: "George added Mary Stone (1945–2019)", at: "Nov 27, 14:02 UTC" },
+        { description: "George linked Mary Stone as spouse of David Stone", at: "Nov 27, 14:03 UTC" },
       ],
       more: 0,
     },
