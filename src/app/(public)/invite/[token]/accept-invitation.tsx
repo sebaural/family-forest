@@ -20,7 +20,7 @@ export function AcceptInvitation({ token }: { token: string }) {
 
   const error =
     accept.error?.message === "COLLABORATOR_LIMIT"
-      ? "This tree has reached its collaborator limit. Ask the owner to upgrade or remove someone."
+      ? "This tree has reached its editor limit. Ask the owner to upgrade or remove an editor."
       : accept.error && getErrorMessage(accept.error);
 
   return (

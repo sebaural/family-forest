@@ -99,15 +99,22 @@ function CopyLink({ url }: { url: string }) {
 }
 
 /**
- * Everyone can invite. The owner picks the role and manages everyone; others invite
- * viewers, who join once the owner approves, and can withdraw their own invites.
+ * Everyone can invite. The owner and editors pick the role; viewers invite viewers
+ * only. Invites from anyone but the owner wait for the owner's approval. The owner
+ * manages everyone; others can withdraw their own invites.
  */
 function ShareView({ tree }: { tree: TreeDetails }) {
   const isOwner = tree.role === "OWNER";
+  const canInviteEditors = tree.role !== "VIEWER";
+  // Only editors count toward the plan's collaborator cap; viewers are unlimited.
+  const editorCount = tree.collaborators.filter((c) => c.role === "EDITOR").length;
+  const atCap = editorCount >= tree.collaboratorLimit;
   const utils = trpc.useUtils();
-  const access = trpc.invitations.list.useQuery({ treeId: tree.id });
+  // Only the owner and editors see who has access (the server enforces it too).
+  const canSeeAccess = tree.role !== "VIEWER";
+  const access = trpc.invitations.list.useQuery({ treeId: tree.id }, { enabled: canSeeAccess });
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<Role>("EDITOR");
+  const [role, setRole] = useState<Role>(atCap ? "VIEWER" : "EDITOR");
   const [sent, setSent] = useState<{ email: string; url: string; emailSent: boolean } | null>(null);
 
   const refresh = () => {
@@ -130,14 +137,13 @@ function ShareView({ tree }: { tree: TreeDetails }) {
     },
   });
   const changeRole = trpc.invitations.setRole.useMutation({ onSuccess: refresh });
-  const actionError = revoke.error ?? decide.error ?? changeRole.error;
+  const limitMessage = (error: { message: string } | null) =>
+    error?.message === "COLLABORATOR_LIMIT"
+      ? "This tree has reached its editor limit."
+      : error && getErrorMessage(error);
+  const actionError = limitMessage(revoke.error ?? decide.error ?? changeRole.error);
 
-  const collaboratorCount = tree.collaborators.length;
-  const atCap = collaboratorCount >= tree.collaboratorLimit;
-  const sendError =
-    send.error?.message === "COLLABORATOR_LIMIT"
-      ? "This tree has reached its collaborator limit."
-      : send.error && getErrorMessage(send.error);
+  const sendError = limitMessage(send.error);
 
   return (
     <div className="space-y-6">
@@ -146,7 +152,7 @@ function ShareView({ tree }: { tree: TreeDetails }) {
         onSubmit={(event) => {
           event.preventDefault();
           setSent(null);
-          send.mutate({ treeId: tree.id, email, role: isOwner ? role : "VIEWER" });
+          send.mutate({ treeId: tree.id, email, role: canInviteEditors ? role : "VIEWER" });
         }}
       >
         <label className="block space-y-1">
@@ -162,31 +168,40 @@ function ShareView({ tree }: { tree: TreeDetails }) {
         </label>
         {!isOwner && (
           <p className={`text-xs ${mutedText}`}>
-            People you invite join as viewers once the owner approves.
+            {canInviteEditors
+              ? "People you invite join once the owner approves."
+              : "People you invite join as viewers once the owner approves."}
           </p>
         )}
         <div className="flex gap-2">
-          {isOwner && (
+          {canInviteEditors && (
             <select
               aria-label="Role"
               value={role}
               onChange={(e) => setRole(e.target.value as Role)}
               className={`${inputClass} w-auto`}
             >
-              <option value="EDITOR">Editor</option>
+              <option value="EDITOR" disabled={atCap}>
+                Editor
+              </option>
               <option value="VIEWER">Viewer</option>
             </select>
           )}
-          <button type="submit" disabled={atCap || send.isPending} className={primaryButton}>
+          <button
+            type="submit"
+            disabled={(canInviteEditors && role === "EDITOR" && atCap) || send.isPending}
+            className={primaryButton}
+          >
             {send.isPending && <Spinner />}
             Send invite
           </button>
         </div>
-        <PlanLimitBanner
-          current={collaboratorCount}
-          limit={tree.collaboratorLimit}
-          resource="collaborators"
-        />
+        {isOwner && (
+          <PlanLimitBanner current={editorCount} limit={tree.collaboratorLimit} resource="collaborators" />
+        )}
+        {!isOwner && canInviteEditors && atCap && (
+          <p className={`text-xs ${mutedText}`}>All editor seats are taken; you can still invite viewers.</p>
+        )}
         {sendError && (
           <p role="alert" className={errorText}>
             {sendError}
@@ -207,92 +222,96 @@ function ShareView({ tree }: { tree: TreeDetails }) {
         )}
       </form>
 
-      <section className="space-y-1">
-        <h3 className="text-sm font-semibold">People with access</h3>
-        <ul className="divide-y divide-gray-200 dark:divide-gray-800">
-          <PersonRow name={tree.owner.name} email={tree.owner.email} image={tree.owner.image} role="OWNER" />
-          {access.data?.entries.map((entry) => (
-            <PersonRow
-              key={entry.key}
-              name={entry.name}
-              email={entry.email}
-              image={entry.image}
-              role={entry.role}
-              status={entry.status}
-              roleControl={
-                // Only the owner changes roles, and only of people who have joined.
-                isOwner && entry.kind === "collaborator" && entry.status === "accepted" ? (
-                  <select
-                    aria-label={`Role of ${entry.name ?? entry.email}`}
-                    value={entry.role}
-                    disabled={changeRole.isPending}
-                    onChange={(event) =>
-                      changeRole.mutate({
-                        treeId: tree.id,
-                        userId: entry.userId,
-                        role: event.target.value as Role,
-                      })
-                    }
-                    className="rounded border border-gray-300 bg-transparent px-1 py-0.5 text-xs dark:border-gray-700"
-                  >
-                    <option value="EDITOR">Editor</option>
-                    <option value="VIEWER">Viewer</option>
-                  </select>
-                ) : undefined
-              }
-              action={
-                entry.status === "awaiting_approval" && entry.kind === "collaborator" ? (
-                  <span className="flex gap-2">
-                    <button
-                      type="button"
-                      disabled={decide.isPending}
-                      onClick={() => decide.mutate({ treeId: tree.id, userId: entry.userId, approve: true })}
-                      className="text-sm text-emerald-700 hover:underline dark:text-emerald-400"
+      {canSeeAccess && (
+        <section className="space-y-1">
+          <h3 className="text-sm font-semibold">People with access</h3>
+          <ul className="divide-y divide-gray-200 dark:divide-gray-800">
+            <PersonRow name={tree.owner.name} email={tree.owner.email} image={tree.owner.image} role="OWNER" />
+            {access.data?.entries.map((entry) => (
+              <PersonRow
+                key={entry.key}
+                name={entry.name}
+                email={entry.email}
+                image={entry.image}
+                role={entry.role}
+                status={entry.status}
+                roleControl={
+                  // Only the owner changes roles, and only of people who have joined.
+                  isOwner && entry.kind === "collaborator" && entry.status === "accepted" ? (
+                    <select
+                      aria-label={`Role of ${entry.name ?? entry.email}`}
+                      value={entry.role}
+                      disabled={changeRole.isPending}
+                      onChange={(event) =>
+                        changeRole.mutate({
+                          treeId: tree.id,
+                          userId: entry.userId,
+                          role: event.target.value as Role,
+                        })
+                      }
+                      className="rounded border border-gray-300 bg-transparent px-1 py-0.5 text-xs dark:border-gray-700"
                     >
-                      Agree
-                    </button>
+                      <option value="EDITOR" disabled={atCap && entry.role !== "EDITOR"}>
+                        Editor
+                      </option>
+                      <option value="VIEWER">Viewer</option>
+                    </select>
+                  ) : undefined
+                }
+                action={
+                  entry.status === "awaiting_approval" && entry.kind === "collaborator" ? (
+                    <span className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={decide.isPending}
+                        onClick={() => decide.mutate({ treeId: tree.id, userId: entry.userId, approve: true })}
+                        className="text-sm text-emerald-700 hover:underline dark:text-emerald-400"
+                      >
+                        Agree
+                      </button>
+                      <button
+                        type="button"
+                        disabled={decide.isPending}
+                        onClick={() => decide.mutate({ treeId: tree.id, userId: entry.userId, approve: false })}
+                        className="text-sm text-red-600 hover:underline dark:text-red-400"
+                      >
+                        Decline
+                      </button>
+                    </span>
+                  ) : entry.canRevoke ? (
                     <button
                       type="button"
-                      disabled={decide.isPending}
-                      onClick={() => decide.mutate({ treeId: tree.id, userId: entry.userId, approve: false })}
+                      disabled={revoke.isPending}
+                      aria-label={`Remove ${entry.name ?? entry.email}`}
+                      onClick={() =>
+                        revoke.mutate(
+                          entry.kind === "invitation"
+                            ? { kind: "invitation", invitationId: entry.invitationId }
+                            : { kind: "collaborator", treeId: tree.id, userId: entry.userId },
+                        )
+                      }
                       className="text-sm text-red-600 hover:underline dark:text-red-400"
                     >
-                      Decline
+                      Remove
                     </button>
-                  </span>
-                ) : entry.canRevoke ? (
-                  <button
-                    type="button"
-                    disabled={revoke.isPending}
-                    aria-label={`Remove ${entry.name ?? entry.email}`}
-                    onClick={() =>
-                      revoke.mutate(
-                        entry.kind === "invitation"
-                          ? { kind: "invitation", invitationId: entry.invitationId }
-                          : { kind: "collaborator", treeId: tree.id, userId: entry.userId },
-                      )
-                    }
-                    className="text-sm text-red-600 hover:underline dark:text-red-400"
-                  >
-                    Remove
-                  </button>
-                ) : null
-              }
-            />
-          ))}
-        </ul>
-        {access.isPending && <p className={mutedText}>Loading…</p>}
-        {access.error && (
-          <p role="alert" className={errorText}>
-            {getErrorMessage(access.error)}
-          </p>
-        )}
-        {actionError && (
-          <p role="alert" className={errorText}>
-            {getErrorMessage(actionError)}
-          </p>
-        )}
-      </section>
+                  ) : null
+                }
+              />
+            ))}
+          </ul>
+          {access.isPending && <p className={mutedText}>Loading…</p>}
+          {access.error && (
+            <p role="alert" className={errorText}>
+              {getErrorMessage(access.error)}
+            </p>
+          )}
+          {actionError && (
+            <p role="alert" className={errorText}>
+              {actionError}
+            </p>
+          )}
+        </section>
+      )}
     </div>
   );
 }

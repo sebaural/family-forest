@@ -27,7 +27,8 @@ export function PlanLimitBanner({ current, limit, resource }: PlanLimitBannerPro
       >
         {resource === "collaborators" ? (
           <>
-            This tree has reached its {limit}-{singular} limit. {upgrade} to invite more people.
+            This tree has reached its {limit}-editor limit. {upgrade} to add more editors. You can still invite
+            viewers.
           </>
         ) : (
           <>
@@ -45,7 +46,7 @@ export function PlanLimitBanner({ current, limit, resource }: PlanLimitBannerPro
     >
       {resource === "collaborators" ? (
         <>
-          {current} of {limit} collaborators used. {upgrade} to invite more people.
+          {current} of {limit} editors used. {upgrade} to add more editors.
         </>
       ) : (
         <>

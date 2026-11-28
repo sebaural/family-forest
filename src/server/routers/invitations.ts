@@ -43,11 +43,12 @@ export const invitationsRouter = router({
     )
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
-      // Anyone with access may invite. Invites from non-owners only grant viewer
-      // access, and only once the owner approves the person (see approvals router).
+      // Anyone with access may invite. The owner and editors pick the role;
+      // viewers' invites only ever grant viewer access. Invites from anyone but
+      // the owner wait for the owner's approval (see approvals router).
       const { ownerId, role: myRole } = await assertTreeAccess(input.treeId, userId, "VIEWER");
       const isOwner = myRole === "OWNER";
-      const role = isOwner ? input.role : "VIEWER";
+      const role = myRole === "VIEWER" ? "VIEWER" : input.role;
 
       const [tree, owner, inviter, existingUser] = await Promise.all([
         db.familyTree.findUniqueOrThrow({ where: { id: input.treeId }, select: { name: true } }),
@@ -90,12 +91,15 @@ export const invitationsRouter = router({
         }
       }
 
-      // The cap follows the tree owner's plan, not the inviter's.
-      const [limits, collaborators] = await Promise.all([
-        getPlanLimits(ownerId),
-        db.treeCollaborator.count({ where: { treeId: input.treeId } }),
-      ]);
-      if (collaborators >= limits.collaborators) throw collaboratorLimitError();
+      // Only editors count toward the cap; viewers are unlimited. The cap
+      // follows the tree owner's plan, not the inviter's.
+      if (role === "EDITOR") {
+        const [limits, editors] = await Promise.all([
+          getPlanLimits(ownerId),
+          db.treeCollaborator.count({ where: { treeId: input.treeId, role: "EDITOR" } }),
+        ]);
+        if (editors >= limits.collaborators) throw collaboratorLimitError();
+      }
 
       // A new invite replaces any pending one for the same address.
       const invitation = await db.$transaction(async (tx) => {
@@ -204,8 +208,13 @@ export const invitationsRouter = router({
           where: { treeId_userId: { treeId: invitation.treeId, userId } },
         });
         if (!existing) {
-          const count = await tx.treeCollaborator.count({ where: { treeId: invitation.treeId } });
-          if (count >= limits.collaborators) throw collaboratorLimitError();
+          // Only editors count toward the cap; viewers are unlimited.
+          if (invitation.role === "EDITOR") {
+            const editors = await tx.treeCollaborator.count({
+              where: { treeId: invitation.treeId, role: "EDITOR" },
+            });
+            if (editors >= limits.collaborators) throw collaboratorLimitError();
+          }
           await tx.treeCollaborator.create({
             data: {
               treeId: invitation.treeId,
@@ -322,9 +331,23 @@ export const invitationsRouter = router({
     .input(z.object({ treeId: z.cuid(), userId: z.cuid(), role: z.enum(["EDITOR", "VIEWER"]) }))
     .mutation(async ({ ctx, input }) => {
       const { treeId, userId, role } = input;
-      await assertTreeAccess(treeId, ctx.session.user.id, "OWNER");
+      const { ownerId } = await assertTreeAccess(treeId, ctx.session.user.id, "OWNER");
+      const limits = role === "EDITOR" ? await getPlanLimits(ownerId) : null;
       // The owner is never a collaborator row, so their own role can't change here.
       const updated = await db.$transaction(async (tx) => {
+        if (limits) {
+          // Promoting a viewer takes an editor seat: lock the tree so two
+          // promotions at once can't both slip under the cap.
+          await tx.$queryRaw`SELECT id FROM "FamilyTree" WHERE id = ${treeId} FOR UPDATE`;
+          const current = await tx.treeCollaborator.findUnique({
+            where: { treeId_userId: { treeId, userId } },
+            select: { role: true },
+          });
+          if (current && current.role !== "EDITOR") {
+            const editors = await tx.treeCollaborator.count({ where: { treeId, role: "EDITOR" } });
+            if (editors >= limits.collaborators) throw collaboratorLimitError();
+          }
+        }
         const result = await tx.treeCollaborator.updateMany({
           where: { treeId, userId, approvedAt: { not: null } },
           data: { role },
@@ -346,7 +369,8 @@ export const invitationsRouter = router({
     .input(z.object({ treeId: z.cuid() }))
     .query(async ({ ctx, input }) => {
       const me = ctx.session.user.id;
-      const { role } = await assertTreeAccess(input.treeId, me, "VIEWER");
+      // Viewers don't see who has access; only the owner and editors do.
+      const { role } = await assertTreeAccess(input.treeId, me, "EDITOR");
       const isOwner = role === "OWNER";
 
       const [invitations, collaborators] = await Promise.all([
