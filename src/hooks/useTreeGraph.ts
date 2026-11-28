@@ -13,7 +13,7 @@ export type CoupleKind = "SPOUSE" | "PARTNER";
 export type RelationshipEdgeType = Edge<{ kind: CoupleKind }, "relationship">;
 export type TreeEdge = RelationshipEdgeType | Edge;
 
-const PARENT_EDGE_STYLE = { stroke: "var(--accent)", strokeWidth: 1.5 };
+const PARENT_EDGE_STYLE = { stroke: "var(--accent)", strokeWidth: 0.7 };
 
 /** Members and relationships as laid-out React Flow nodes and edges. */
 export function buildTreeGraph(members: Member[], relationships: Relationship[]) {

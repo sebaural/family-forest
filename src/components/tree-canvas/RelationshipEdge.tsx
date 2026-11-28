@@ -4,8 +4,8 @@ import { BaseEdge, getSmoothStepPath, type EdgeProps } from "@xyflow/react";
 import type { RelationshipEdgeType } from "@/hooks/useTreeGraph";
 
 const EDGE_STYLE = {
-  SPOUSE: { stroke: "var(--green)", strokeDasharray: "6 4", label: "Spouse" },
-  PARTNER: { stroke: "var(--amber)", strokeDasharray: "2 4", label: "Partner" },
+  SPOUSE: { stroke: "var(--green)", strokeDasharray: "6 4", strokeWidth: 1, label: "Spouse" },
+  PARTNER: { stroke: "var(--amber)", strokeDasharray: "2 4", strokeWidth: 1, label: "Partner" },
 } as const;
 
 /**
@@ -34,7 +34,7 @@ export function RelationshipEdge({
 
   return (
     <>
-      <BaseEdge id={id} path={path} style={{ ...style, strokeWidth: 2 }} interactionWidth={16} />
+      <BaseEdge id={id} path={path} style={style} interactionWidth={16} />
       <g className="ff-edge-label" transform={`translate(${labelX} ${labelY})`}>
         <rect x={-26} y={-10} width={52} height={20} rx={4} fill="var(--background)" stroke={style.stroke} />
         <text textAnchor="middle" dominantBaseline="central" fontSize={11} fill="var(--foreground)">
