@@ -11,9 +11,18 @@ import type { Member, Relationship } from "@/trpc/types";
 export type MemberNodeType = Node<{ member: Member }, "member">;
 export type CoupleKind = "SPOUSE" | "PARTNER";
 export type RelationshipEdgeType = Edge<{ kind: CoupleKind }, "relationship">;
-export type TreeEdge = RelationshipEdgeType | Edge;
+/**
+ * One child's line from its parents' meeting point. The first child's edge of a
+ * family also draws the parents' lines into that point and the point itself.
+ */
+export type FamilyEdgeType = Edge<
+  { parentIds: string[]; childIds: string[]; drawParents: boolean },
+  "family"
+>;
+export type TreeEdge = RelationshipEdgeType | FamilyEdgeType | Edge;
 
-const PARENT_EDGE_STYLE = { stroke: "var(--accent)", strokeWidth: 0.7 };
+/** Colour of the lines from a family's meeting point down to each child. */
+export const CHILD_LINE_COLOR = "#bf2dd4a6";
 
 /** Members and relationships as laid-out React Flow nodes and edges. */
 export function buildTreeGraph(members: Member[], relationships: Relationship[]) {
@@ -21,18 +30,37 @@ export function buildTreeGraph(members: Member[], relationships: Relationship[])
   // Members still loading (paged) can be missing; skip their edges until they arrive.
   const links = relationships.filter((rel) => ids.has(rel.fromId) && ids.has(rel.toId));
 
+  // Parent → child pairs shape the layout's generations; they aren't drawn.
   const parentEdges: Edge[] = links
     .filter((rel) => rel.type === "PARENT_CHILD")
-    .map((rel) => ({
-      id: rel.id,
-      source: rel.fromId,
-      target: rel.toId,
+    .map((rel) => ({ id: rel.id, source: rel.fromId, target: rel.toId }));
+
+  // Children grouped by their set of parents: each group is drawn as the
+  // parents' lines meeting at one point, then one line from there per child.
+  const parentsOf = new Map<string, string[]>();
+  for (const edge of parentEdges) {
+    parentsOf.set(edge.target, [...(parentsOf.get(edge.target) ?? []), edge.source]);
+  }
+  const families = new Map<string, { parentIds: string[]; childIds: string[] }>();
+  parentsOf.forEach((parents, childId) => {
+    const parentIds = [...parents].sort();
+    const key = parentIds.join("|");
+    const family = families.get(key) ?? { parentIds, childIds: [] };
+    family.childIds.push(childId);
+    families.set(key, family);
+  });
+  const familyEdges: FamilyEdgeType[] = Array.from(families).flatMap(([key, { parentIds, childIds }]) =>
+    childIds.map((childId, index) => ({
+      id: `family:${key}:${childId}`,
+      source: parentIds[0],
+      target: childId,
       sourceHandle: "bottom",
       targetHandle: "top",
-      type: "straight",
-      style: PARENT_EDGE_STYLE,
-      markerEnd: { type: MarkerType.ArrowClosed, color: "var(--accent)" },
-    }));
+      type: "family",
+      markerEnd: { type: MarkerType.ArrowClosed, color: CHILD_LINE_COLOR, width: 8, height: 8 },
+      data: { parentIds, childIds, drawParents: index === 0 },
+    })),
+  );
 
   const coupleLinks = links.filter(
     (rel): rel is Relationship & { type: CoupleKind } => rel.type !== "PARENT_CHILD",
@@ -71,7 +99,7 @@ export function buildTreeGraph(members: Member[], relationships: Relationship[])
     };
   });
 
-  return { nodes, edges: [...parentEdges, ...coupleEdges] as TreeEdge[] };
+  return { nodes, edges: [...familyEdges, ...coupleEdges] as TreeEdge[] };
 }
 
 /**

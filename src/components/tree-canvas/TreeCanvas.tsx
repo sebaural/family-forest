@@ -15,6 +15,7 @@ import {
   type NodeTypes,
 } from "@xyflow/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { FamilyEdge } from "@/components/tree-canvas/FamilyEdge";
 import { ExportButtons, toolbarButton } from "@/components/tree-canvas/ExportButtons";
 import { MemberNode } from "@/components/tree-canvas/MemberNode";
 import { NodeContextMenu, type NodeMenuActions } from "@/components/tree-canvas/NodeContextMenu";
@@ -26,7 +27,7 @@ import type { Member } from "@/trpc/types";
 
 // Module level, so React Flow sees stable objects across renders.
 const nodeTypes: NodeTypes = { member: MemberNode };
-const edgeTypes: EdgeTypes = { relationship: RelationshipEdge };
+const edgeTypes: EdgeTypes = { relationship: RelationshipEdge, family: FamilyEdge };
 
 export interface TreeCanvasProps extends NodeMenuActions {
   treeId: string;
