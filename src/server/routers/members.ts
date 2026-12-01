@@ -24,6 +24,7 @@ const memberInput = z.object({
   birthPlace: z.string().trim().max(200).optional(),
   bio: z.string().max(5000).optional(),
   photoUrl: z.url().max(500).optional(),
+  gender: z.enum(["MALE", "FEMALE"]).optional(),
 });
 
 // On update, undefined leaves a field unchanged and null clears it.
@@ -34,6 +35,7 @@ const memberUpdateInput = memberInput.partial().extend({
   birthPlace: memberInput.shape.birthPlace.nullable(),
   bio: memberInput.shape.bio.nullable(),
   photoUrl: memberInput.shape.photoUrl.nullable(),
+  gender: memberInput.shape.gender.nullable(),
 });
 
 function toDate(value: string | undefined): Date | undefined;
@@ -177,7 +179,7 @@ export const membersRouter = router({
       }
 
       const actor = await actorLabel(userId);
-      const { treeId, firstName, lastName, birthPlace, bio, birthDate, deathDate } = input;
+      const { treeId, firstName, lastName, birthPlace, bio, birthDate, deathDate, gender } = input;
       const photoUrl = input.photoUrl && (await optimiseMemberPhoto(treeId, input.photoUrl));
       // An account is at most one person per tree.
       const selfUserId =
@@ -194,6 +196,7 @@ export const membersRouter = router({
             birthPlace,
             bio,
             photoUrl,
+            gender,
             birthDate: toDate(birthDate),
             deathDate: toDate(deathDate),
           },

@@ -27,6 +27,7 @@ export const CHILD_LINE_COLOR = "#bf2dd4a6";
 /** Members and relationships as laid-out React Flow nodes and edges. */
 export function buildTreeGraph(members: Member[], relationships: Relationship[]) {
   const ids = new Set(members.map((member) => member.id));
+  const memberById = new Map(members.map((member) => [member.id, member]));
   // Members still loading (paged) can be missing; skip their edges until they arrive.
   const links = relationships.filter((rel) => ids.has(rel.fromId) && ids.has(rel.toId));
 
@@ -82,6 +83,11 @@ export function buildTreeGraph(members: Member[], relationships: Relationship[])
     parentEdges,
     undefined,
     coupleLinks.map((rel) => ({ id: rel.id, source: rel.fromId, target: rel.toId })),
+    (id) => {
+      const member = memberById.get(id);
+      const birthTime = member?.birthDate ? new Date(member.birthDate).getTime() : NaN;
+      return { gender: member?.gender ?? null, birthTime: Number.isNaN(birthTime) ? null : birthTime };
+    },
   );
 
   // Couples join side to side, on whichever sides face each other after layout.

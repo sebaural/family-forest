@@ -172,6 +172,8 @@ model Member {
   birthPlace String?
   bio        String?    @db.Text
   photoUrl   String?
+  // Not set when unknown. Only used to order couples in the tree layout.
+  gender     Gender?
   userId     String?
   // Set by the tree owner. For a member linked to a collaborator it mirrors that
   // account's TreeCollaborator.role, which is what grants access.
@@ -200,6 +202,11 @@ model Relationship {
 
   @@unique([fromId, toId, type])
   @@index([treeId])
+}
+
+enum Gender {
+  MALE
+  FEMALE
 }
 
 enum RelType {

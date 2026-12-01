@@ -10,72 +10,316 @@ export interface LayoutOptions {
   ranksep: number;
 }
 
+/** What the row ordering needs to know about a person. */
+export interface LayoutPerson {
+  gender: "MALE" | "FEMALE" | null;
+  birthTime: number | null;
+}
+
 const DEFAULT_OPTIONS: LayoutOptions = { rankdir: "TB", nodesep: 60, ranksep: 80 };
+const UNKNOWN_PERSON: LayoutPerson = { gender: null, birthTime: null };
 
 /**
  * Positions nodes in generations with Dagre. Only `edges` (PARENT_CHILD) shape
- * the hierarchy; spouse and partner links are drawn but don't move generations.
- *
- * `coupleEdges` only matters for people with no parent or child in the tree:
- * Dagre would put them in the top row, far from their spouse or partner, so
- * they are placed right beside that person instead, and anyone to the right in
- * that row moves over to make room.
+ * the hierarchy, but spouses and partners always share a generation: each couple
+ * (or chain of remarriages) goes into Dagre as one wide node. Otherwise someone
+ * whose only link upwards is their own parent would be ranked by that parent
+ * alone, a generation away from their spouse.
+ * Then each row is ordered by `orderRows`: siblings stay together, and a spouse
+ * who married in sits beside them, husbands on the left and wives on the right.
  */
 export function applyDagreLayout<N extends Node>(
   nodes: N[],
   edges: Edge[],
   options: LayoutOptions = DEFAULT_OPTIONS,
   coupleEdges: Edge[] = [],
+  personOf: (id: string) => LayoutPerson = () => UNKNOWN_PERSON,
 ): N[] {
   const ids = new Set(nodes.map((node) => node.id));
   const hierarchyEdges = edges.filter((edge) => ids.has(edge.source) && ids.has(edge.target));
-  const anchored = new Set(hierarchyEdges.flatMap((edge) => [edge.source, edge.target]));
+  const couples = coupleEdges.filter((edge) => ids.has(edge.source) && ids.has(edge.target));
 
-  // Free-floating people attached to someone already placed; repeat for chains.
-  const attachments: { id: string; anchor: string }[] = [];
-  const attached = new Set<string>();
-  for (let changed = true; changed; ) {
-    changed = false;
-    for (const edge of coupleEdges) {
-      for (const [id, anchor] of [
-        [edge.target, edge.source],
-        [edge.source, edge.target],
-      ] as const) {
-        const anchorPlaced = anchored.has(anchor) || attached.has(anchor);
-        if (ids.has(id) && !anchored.has(id) && !attached.has(id) && anchorPlaced) {
-          attachments.push({ id, anchor });
-          attached.add(id);
-          changed = true;
-        }
-      }
-    }
-  }
+  // Couples joined into groups (union-find); a person with no partner is a group of one.
+  const root = new Map(nodes.map((node) => [node.id, node.id]));
+  const find = (id: string): string => {
+    const up = root.get(id)!;
+    if (up === id) return id;
+    const top = find(up);
+    root.set(id, top);
+    return top;
+  };
+  for (const edge of couples) root.set(find(edge.source), find(edge.target));
+  const groups = new Map<string, string[]>();
+  for (const node of nodes) groups.set(find(node.id), [...(groups.get(find(node.id)) ?? []), node.id]);
 
   const g = new dagre.graphlib.Graph();
   g.setDefaultEdgeLabel(() => ({}));
   g.setGraph(options);
-  nodes.forEach((node) => {
-    if (!attached.has(node.id)) g.setNode(node.id, { width: NODE_WIDTH, height: NODE_HEIGHT });
+  groups.forEach((members, group) => {
+    const width = members.length * NODE_WIDTH + (members.length - 1) * options.nodesep;
+    g.setNode(group, { width, height: NODE_HEIGHT });
   });
-  hierarchyEdges.forEach((edge) => g.setEdge(edge.source, edge.target));
+  for (const edge of hierarchyEdges) {
+    const [from, to] = [find(edge.source), find(edge.target)];
+    if (from !== to) g.setEdge(from, to);
+  }
   dagre.layout(g);
 
-  // Dagre gives centres; React Flow positions by the top-left corner.
-  const positions = new Map<string, { x: number; y: number }>();
-  g.nodes().forEach((id) => {
-    const { x, y } = g.node(id);
-    positions.set(id, { x: x - NODE_WIDTH / 2, y: y - NODE_HEIGHT / 2 });
+  // Node centres: each group's members spread across its width; orderRows
+  // settles their final order.
+  const step = NODE_WIDTH + options.nodesep;
+  const centres = new Map<string, { x: number; y: number }>();
+  groups.forEach((members, group) => {
+    const { x, y } = g.node(group);
+    members.forEach((id, index) => {
+      centres.set(id, { x: x + (index - (members.length - 1) / 2) * step, y });
+    });
   });
 
-  const step = NODE_WIDTH + options.nodesep;
-  for (const { id, anchor } of attachments) {
-    const at = positions.get(anchor);
-    if (!at) continue;
-    positions.forEach((position) => {
-      if (position.y === at.y && position.x > at.x) position.x += step;
+  // Rows are worked through parents first, so only for top-to-bottom trees.
+  if (options.rankdir === "TB") orderRows(centres, hierarchyEdges, couples, personOf, step);
+
+  // React Flow positions by the top-left corner.
+  return nodes.map((node) => {
+    const centre = centres.get(node.id) ?? { x: 0, y: 0 };
+    return { ...node, position: { x: centre.x - NODE_WIDTH / 2, y: centre.y - NODE_HEIGHT / 2 } };
+  });
+}
+
+/** One person from the row with the spouses who married in, left to right. */
+interface Unit {
+  ids: string[];
+  /** Where it goes among its siblings: 0 left edge, 1 middle, 2 right edge. */
+  edge: 0 | 1 | 2;
+  birthTime: number | null;
+  dagreX: number;
+}
+
+/** Siblings (with their married-in spouses), or one person with no parents in the tree. */
+interface Block {
+  units: Unit[];
+  solo: boolean;
+  /** Where the block wants to be: under its parents' meeting point. */
+  centre: number;
+  firstDagreX: number;
+  /** A spouse from the neighbouring family's block sits against these ends. */
+  leftPin?: Unit;
+  rightPin?: Unit;
+  prev?: Block;
+  next?: Block;
+}
+
+/**
+ * Re-sets x on each row, top row first, so that:
+ *  - children of the same parents form one block, centred under their parents;
+ *  - a spouse with no parents in the tree (married in) sits beside their partner:
+ *    a husband on the left, a wife on the right, a spouse of unknown gender on the
+ *    right. Sisters with a husband go to the block's left end and brothers with a
+ *    wife to its right end, so no spouse sits between siblings;
+ *  - when both spouses have parents in the tree, the husband's family block goes
+ *    directly left of the wife's, him at its right end and her at its left end;
+ *  - siblings are otherwise in birth order.
+ * Then people with no parents in the tree move as close above their children as
+ * the row allows.
+ */
+function orderRows(
+  centres: Map<string, { x: number; y: number }>,
+  hierarchyEdges: Edge[],
+  couples: Edge[],
+  personOf: (id: string) => LayoutPerson,
+  step: number,
+) {
+  const parentsOf = new Map<string, string[]>();
+  const childrenOf = new Map<string, string[]>();
+  for (const edge of hierarchyEdges) {
+    parentsOf.set(edge.target, [...(parentsOf.get(edge.target) ?? []), edge.source]);
+    childrenOf.set(edge.source, [...(childrenOf.get(edge.source) ?? []), edge.target]);
+  }
+  const spousesOf = new Map<string, string[]>();
+  for (const edge of couples) {
+    spousesOf.set(edge.source, [...(spousesOf.get(edge.source) ?? []), edge.target]);
+    spousesOf.set(edge.target, [...(spousesOf.get(edge.target) ?? []), edge.source]);
+  }
+  const hasParents = (id: string) => (parentsOf.get(id)?.length ?? 0) > 0;
+  const dagreX = new Map(Array.from(centres, ([id, centre]) => [id, centre.x]));
+  const byDagreX = (a: string, b: string) => dagreX.get(a)! - dagreX.get(b)!;
+
+  const rows = new Map<number, string[]>();
+  centres.forEach((centre, id) => rows.set(centre.y, [...(rows.get(centre.y) ?? []), id]));
+  const finalX = new Map<string, number>();
+  const rowBlocks: Block[][] = [];
+  const blockIds = (block: Block) => block.units.flatMap((unit) => unit.ids);
+
+  for (const y of Array.from(rows.keys()).sort((a, b) => a - b)) {
+    const row = rows.get(y)!.sort(byDagreX);
+    const inRow = new Set(row);
+    const spousesInRow = (id: string) => (spousesOf.get(id) ?? []).filter((other) => inRow.has(other));
+
+    // Who married in, and to whom ("host"): first to a spouse from the family,
+    // then, for couples where neither has parents, to the leftmost of the two.
+    const hostOf = new Map<string, string>();
+    const hosting = new Set<string>();
+    for (const id of row) {
+      if (hasParents(id)) continue;
+      const host = spousesInRow(id).find(hasParents);
+      if (host) {
+        hostOf.set(id, host);
+        hosting.add(host);
+      }
+    }
+    for (const id of row) {
+      if (hasParents(id) || hostOf.has(id)) continue;
+      for (const other of spousesInRow(id)) {
+        if (!hasParents(other) && !hostOf.has(other) && !hosting.has(other) && other !== id) {
+          hostOf.set(other, id);
+          hosting.add(id);
+        }
+      }
+    }
+
+    // Units, grouped into blocks by their set of parents.
+    const blocks = new Map<string, Block>();
+    const unitOf = new Map<string, Unit>();
+    const blockOf = new Map<Unit, Block>();
+    for (const id of row) {
+      if (hostOf.has(id)) continue;
+      const joined = row.filter((other) => hostOf.get(other) === id);
+      const left = joined.filter((other) => personOf(other).gender === "MALE");
+      const right = joined.filter((other) => personOf(other).gender !== "MALE");
+      const unit: Unit = {
+        ids: [...left, id, ...right],
+        edge: left.length && !right.length ? 0 : right.length && !left.length ? 2 : 1,
+        birthTime: personOf(id).birthTime,
+        dagreX: dagreX.get(id)!,
+      };
+      const parents = parentsOf.get(id);
+      const key = parents?.length ? [...parents].sort().join("|") : `solo:${id}`;
+      const block = blocks.get(key) ?? {
+        units: [],
+        solo: !parents?.length,
+        centre: 0,
+        firstDagreX: Infinity,
+      };
+      block.units.push(unit);
+      blocks.set(key, block);
+      unit.ids.forEach((member) => unitOf.set(member, unit));
+      blockOf.set(unit, block);
+    }
+    blocks.forEach((block, key) => {
+      const ids = blockIds(block);
+      // Centred under the parents' meeting point when they're already placed.
+      const parents = block.solo ? [] : key.split("|");
+      const parentXs = parents.map((id) => finalX.get(id)).filter((x): x is number => x !== undefined);
+      block.centre =
+        parentXs.length === parents.length && parents.length
+          ? parentXs.reduce((sum, x) => sum + x, 0) / parentXs.length
+          : ids.reduce((sum, id) => sum + dagreX.get(id)!, 0) / ids.length;
+      block.firstDagreX = Math.min(...ids.map((id) => dagreX.get(id)!));
     });
-    positions.set(id, { x: at.x + step, y: at.y });
+
+    // Couples from two different blocks: the husband's block goes left of the wife's.
+    for (const edge of couples) {
+      const [a, b] = [edge.source, edge.target];
+      if (!inRow.has(a) || !inRow.has(b)) continue;
+      const [unitA, unitB] = [unitOf.get(a)!, unitOf.get(b)!];
+      const [blockA, blockB] = [blockOf.get(unitA)!, blockOf.get(unitB)!];
+      if (blockA === blockB) continue;
+      const [genderA, genderB] = [personOf(a).gender, personOf(b).gender];
+      const aIsHusband =
+        genderA === genderB || (!genderA && !genderB)
+          ? blockA.centre <= blockB.centre
+          : genderA === "MALE" || genderB === "FEMALE";
+      const [husband, wife] = aIsHusband ? [blockA, blockB] : [blockB, blockA];
+      if (husband.next || husband.rightPin || wife.prev || wife.leftPin) continue;
+      // No loops: the wife's chain must not already lead to the husband.
+      let walk: Block | undefined = wife;
+      while (walk && walk !== husband) walk = walk.next;
+      if (walk) continue;
+      husband.next = wife;
+      wife.prev = husband;
+      husband.rightPin = aIsHusband ? unitA : unitB;
+      wife.leftPin = aIsHusband ? unitB : unitA;
+    }
+
+    const rank = (block: Block, unit: Unit) =>
+      unit === block.leftPin ? -1 : unit === block.rightPin ? 3 : unit.edge;
+    blocks.forEach((block) =>
+      block.units.sort(
+        (a, b) =>
+          rank(block, a) - rank(block, b) ||
+          (a.birthTime ?? Infinity) - (b.birthTime ?? Infinity) ||
+          a.dagreX - b.dagreX,
+      ),
+    );
+
+    // Linked blocks are packed as one group, centred between their parents.
+    const groups = Array.from(blocks.values())
+      .filter((block) => !block.prev)
+      .map((head) => {
+        const chain: Block[] = [];
+        for (let block: Block | undefined = head; block; block = block.next) chain.push(block);
+        return {
+          ids: chain.flatMap(blockIds),
+          centre: chain.reduce((sum, block) => sum + block.centre, 0) / chain.length,
+          firstDagreX: Math.min(...chain.map((block) => block.firstDagreX)),
+        };
+      });
+    groups.sort((a, b) => a.centre - b.centre || a.firstDagreX - b.firstDagreX);
+
+    // Pack left to right without overlaps.
+    let cursor = -Infinity;
+    for (const group of groups) {
+      let x = Math.max(group.centre - ((group.ids.length - 1) * step) / 2, cursor + step);
+      for (const id of group.ids) {
+        finalX.set(id, x);
+        cursor = x;
+        x += step;
+      }
+    }
+    rowBlocks.push(Array.from(blocks.values()));
   }
 
-  return nodes.map((node) => ({ ...node, position: positions.get(node.id) ?? { x: 0, y: 0 } }));
+  // People with no parents in the tree (and their married-in spouses) move to
+  // the free spot nearest above their children, when they're off centre.
+  for (const blocks of rowBlocks) {
+    const rowIds = blocks.flatMap(blockIds);
+    for (const block of blocks) {
+      const ids = blockIds(block);
+      const children = ids.flatMap((id) => childrenOf.get(id) ?? []);
+      if (!block.solo || !children.length) continue;
+      const mean = (list: string[]) => list.reduce((sum, id) => sum + finalX.get(id)!, 0) / list.length;
+      const shift = mean(children) - mean(ids);
+      if (Math.abs(shift) <= step / 2) continue;
+      const others = rowIds.filter((id) => !ids.includes(id)).map((id) => finalX.get(id)!);
+      const free = (offset: number) =>
+        ids.every((id) => others.every((x) => Math.abs(finalX.get(id)! + offset - x) >= step - 0.5));
+      // The nearest free spot on each side of right above the children.
+      const nearest = (direction: 1 | -1) => {
+        for (let i = 0; i <= 400; i++) {
+          const offset = shift + direction * i * (step / 4);
+          if (free(offset)) return offset;
+        }
+        return null;
+      };
+      // Lines cross when this block and another sit in the opposite order to their children.
+      const childMean = mean(children);
+      const crossings = (offset: number) =>
+        blocks.filter((other) => {
+          if (other === block) return false;
+          const otherIds = blockIds(other);
+          const otherChildren = otherIds.flatMap((id) => childrenOf.get(id) ?? []);
+          if (!otherChildren.length) return false;
+          const above = mean(ids) + offset - mean(otherIds);
+          return Math.sign(above) !== Math.sign(childMean - mean(otherChildren));
+        }).length;
+      const candidates = [nearest(1), nearest(-1)].filter((offset): offset is number => offset !== null);
+      candidates.sort((a, b) => crossings(a) - crossings(b) || Math.abs(a - shift) - Math.abs(b - shift));
+      if (candidates.length) {
+        const offset = candidates[0];
+        ids.forEach((id) => finalX.set(id, finalX.get(id)! + offset));
+      }
+    }
+  }
+
+  finalX.forEach((x, id) => centres.set(id, { x, y: centres.get(id)!.y }));
 }

@@ -49,6 +49,7 @@ const memberFormSchema = z.object({
   birthDate: z.string().optional(), // "YYYY-MM-DD"
   deathDate: z.string().optional(),
   living: z.boolean(),
+  gender: z.enum(["", "MALE", "FEMALE"]),
   birthPlace: z.string().trim().max(200, tooLong(200)),
   bio: z.string().trim().max(2000, tooLong(2000)),
   photoUrl: z.string().nullable(),
@@ -62,6 +63,7 @@ function toFormValues(member?: Member): MemberFormValues {
     birthDate: toDateInputValue(member?.birthDate ?? null),
     deathDate: toDateInputValue(member?.deathDate ?? null),
     living: !member?.deathDate,
+    gender: member?.gender ?? "",
     birthPlace: member?.birthPlace ?? "",
     bio: member?.bio ?? "",
     photoUrl: member?.photoUrl ?? null,
@@ -86,6 +88,8 @@ function Field({
   );
 }
 
+const GENDER_LABEL = { MALE: "Male", FEMALE: "Female" } as const;
+
 function formatDay(date: Date | null): string | null {
   const value = toDateInputValue(date); // "YYYY-MM-DD", read in UTC
   return value ? format(new Date(`${value}T00:00:00`), "MMM d, yyyy") : null;
@@ -96,6 +100,7 @@ function MemberDetails({ member }: { member: Member }) {
   const rows = [
     ["Born", [formatDay(member.birthDate), member.birthPlace].filter(Boolean).join(" · ")],
     ["Died", formatDay(member.deathDate)],
+    ["Gender", member.gender ? GENDER_LABEL[member.gender] : null],
   ] as const;
   return (
     <div className="space-y-4">
@@ -234,6 +239,7 @@ export function MemberPanel({
         birthDate: birthDate ? fromDateInputValue(birthDate) : null,
         deathDate: death ? fromDateInputValue(death) : null,
         birthPlace: values.birthPlace || null,
+        gender: values.gender || null,
         bio: values.bio || null,
         photoUrl: values.photoUrl,
       });
@@ -245,6 +251,7 @@ export function MemberPanel({
         birthDate: birthDate ? fromDateInputValue(birthDate) : undefined,
         deathDate: death ? fromDateInputValue(death) : undefined,
         birthPlace: values.birthPlace || undefined,
+        gender: values.gender || undefined,
         bio: values.bio || undefined,
         photoUrl: values.photoUrl ?? undefined,
         links: [
@@ -437,6 +444,13 @@ export function MemberPanel({
               />
               Living
             </label>
+            <Field label="Gender" error={errors.gender}>
+              <select {...form.register("gender")} className={inputClass}>
+                <option value="">Not set</option>
+                <option value="MALE">{GENDER_LABEL.MALE}</option>
+                <option value="FEMALE">{GENDER_LABEL.FEMALE}</option>
+              </select>
+            </Field>
             <Field label="Birth place" error={errors.birthPlace}>
               <input {...form.register("birthPlace")} className={inputClass} />
             </Field>
