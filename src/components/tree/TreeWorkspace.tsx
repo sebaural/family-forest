@@ -11,7 +11,7 @@ import { ShareDialog } from "@/components/share/ShareDialog";
 import { MemberList } from "@/components/tree/MemberList";
 import { DeleteTreeDialog, RenameTreeDialog } from "@/components/trees/TreeDialogs";
 import { Dialog } from "@/components/ui/Dialog";
-import { KebabMenu } from "@/components/ui/KebabMenu";
+import { KebabMenu, type KebabMenuItem } from "@/components/ui/KebabMenu";
 import { errorText, mutedText, primaryButton, secondaryButton } from "@/components/ui/styles";
 import { useTreeEvents } from "@/hooks/useTreeEvents";
 import { useTreeMembers } from "@/hooks/useTreeMembers";
@@ -182,6 +182,18 @@ export function TreeWorkspace({
     setSelectedId(null);
     setView(next);
   };
+  const mobileMenuItems: KebabMenuItem[] = [
+    { label: "List", checked: view === "list", onSelect: () => switchView("list") },
+    { label: "Graph", checked: view === "graph", onSelect: () => switchView("graph") },
+    ...(isOwner ? [{ label: "Activity", onSelect: () => setActivityOpen(true) }] : []),
+    { label: "Share", onSelect: () => setTreeDialog("share") },
+    ...(isOwner
+      ? [
+          { label: "Rename tree", separatorBefore: true, onSelect: () => setTreeDialog("rename") },
+          { label: "Delete tree", danger: true, onSelect: () => setTreeDialog("delete") },
+        ]
+      : []),
+  ];
   const closeAdd = () => {
     setAdding(false);
     setAddLink(null);
@@ -199,11 +211,11 @@ export function TreeWorkspace({
             {role === "VIEWER" && " · View only"}
           </p>
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <div
             role="group"
             aria-label="View"
-            className="flex overflow-hidden rounded border border-gray-300 dark:border-gray-700"
+            className="hidden overflow-hidden rounded border border-gray-300 md:flex dark:border-gray-700"
           >
             <button
               type="button"
@@ -222,24 +234,30 @@ export function TreeWorkspace({
               Graph
             </button>
           </div>
-          <div className="hidden md:block">{addMemberButton}</div>
-          {isOwner && (
-            <button type="button" onClick={() => setActivityOpen(true)} className={secondaryButton}>
-              Activity
+          {addMemberButton}
+          <div className="hidden items-center gap-2 md:flex">
+            {isOwner && (
+              <button type="button" onClick={() => setActivityOpen(true)} className={secondaryButton}>
+                Activity
+              </button>
+            )}
+            <button type="button" onClick={() => setTreeDialog("share")} className={secondaryButton}>
+              Share
             </button>
-          )}
-          <button type="button" onClick={() => setTreeDialog("share")} className={secondaryButton}>
-            Share
-          </button>
-          {isOwner && (
-            <KebabMenu
-              label="Tree actions"
-              items={[
-                { label: "Rename tree", onSelect: () => setTreeDialog("rename") },
-                { label: "Delete tree", danger: true, onSelect: () => setTreeDialog("delete") },
-              ]}
-            />
-          )}
+            {isOwner && (
+              <KebabMenu
+                label="Tree actions"
+                items={[
+                  { label: "Rename tree", onSelect: () => setTreeDialog("rename") },
+                  { label: "Delete tree", danger: true, onSelect: () => setTreeDialog("delete") },
+                ]}
+              />
+            )}
+          </div>
+          {/* On mobile, everything but Add Member lives in one menu. */}
+          <div className="md:hidden">
+            <KebabMenu label="Tree menu" icon="☰" items={mobileMenuItems} />
+          </div>
         </div>
       </header>
 
@@ -269,7 +287,6 @@ export function TreeWorkspace({
             {canEdit && (
               <PlanLimitBanner current={memberCount} limit={memberLimit} resource="members" />
             )}
-            {addMemberButton}
             {isLoading && <p className={mutedText}>Loading members…</p>}
             {error && (
               <div className="space-y-2">

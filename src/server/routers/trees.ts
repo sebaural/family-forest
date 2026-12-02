@@ -5,7 +5,7 @@ import { PUBLIC_USER_SELECT, toPublicUser } from "@/lib/user-picture";
 import { getPlanLimits } from "@/lib/plan-limits";
 import { deleteTreePhotos, isR2Configured } from "@/lib/r2";
 import { broadcastTreeEvent } from "@/lib/realtime";
-import { assertTreeAccess } from "@/server/access";
+import { assertTreeAccess, canCreateTree, CREATE_TREE_FORBIDDEN } from "@/server/access";
 import { protectedProcedure, router } from "@/server/trpc";
 
 const treeId = z.cuid();
@@ -17,6 +17,9 @@ export const treesRouter = router({
     .input(z.object({ name, description: description.optional() }))
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
+      if (!(await canCreateTree(userId))) {
+        throw new TRPCError({ code: "FORBIDDEN", message: CREATE_TREE_FORBIDDEN });
+      }
       const [limits, owned] = await Promise.all([
         getPlanLimits(userId),
         db.familyTree.count({ where: { ownerId: userId } }),

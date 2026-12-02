@@ -1,17 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export interface KebabMenuItem {
   label: string;
   onSelect?: () => void;
   danger?: boolean;
   disabled?: boolean;
+  /** When set, the item is a radio choice (e.g. the current view) and shows a check mark. */
+  checked?: boolean;
+  /** Draws a divider above the item. */
+  separatorBefore?: boolean;
 }
 
-export function KebabMenu({ label, items }: { label: string; items: KebabMenuItem[] }) {
+export function KebabMenu({
+  label,
+  items,
+  icon = "⋮",
+}: {
+  label: string;
+  items: KebabMenuItem[];
+  icon?: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  // Keep labels aligned when some items have a check-mark column.
+  const hasChecks = items.some((item) => item.checked !== undefined);
 
   useEffect(() => {
     if (!open) return;
@@ -39,7 +53,7 @@ export function KebabMenu({ label, items }: { label: string; items: KebabMenuIte
         onClick={() => setOpen((value) => !value)}
         className="rounded px-2 py-1 text-lg leading-none hover:bg-gray-100 dark:hover:bg-gray-800"
       >
-        ⋮
+        {icon}
       </button>
       {open && (
         <div
@@ -50,7 +64,8 @@ export function KebabMenu({ label, items }: { label: string; items: KebabMenuIte
             <button
               key={item.label}
               type="button"
-              role="menuitem"
+              role={item.checked === undefined ? "menuitem" : "menuitemradio"}
+              aria-checked={item.checked}
               disabled={item.disabled}
               onClick={() => {
                 setOpen(false);
@@ -58,8 +73,13 @@ export function KebabMenu({ label, items }: { label: string; items: KebabMenuIte
               }}
               className={`block w-full px-3 py-2 text-left text-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent dark:hover:bg-gray-800 ${
                 item.danger ? "text-red-600 dark:text-red-400" : ""
-              }`}
+              } ${item.separatorBefore ? "mt-1 border-t border-gray-200 dark:border-gray-700" : ""}`}
             >
+              {hasChecks && (
+                <span aria-hidden="true" className="inline-block w-5">
+                  {item.checked ? "✓" : ""}
+                </span>
+              )}
               {item.label}
             </button>
           ))}

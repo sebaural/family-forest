@@ -10,10 +10,13 @@ import { trpc } from "@/trpc/client";
 
 export function TreeDashboard({
   userId,
+  canCreateTree,
   treeNotFound,
   awaitingApproval = [],
 }: {
   userId: string;
+  /** Only accounts that own a tree or are an Editor on one may start a tree. */
+  canCreateTree: boolean;
   treeNotFound: boolean;
   /** Trees this user accepted an invite to that still await the owner's approval. */
   awaitingApproval?: string[];
@@ -53,20 +56,22 @@ export function TreeDashboard({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Your trees</h1>
-        {/* Disabled buttons don't reliably show a title, so the wrapper carries it. */}
-        <span title={atTreeLimit ? limitMessage : undefined}>
-          <button
-            type="button"
-            disabled={!canCreate}
-            onClick={() => setCreateOpen(true)}
-            className={primaryButton}
-          >
-            New Tree
-          </button>
-        </span>
+        {canCreateTree && (
+          // Disabled buttons don't reliably show a title, so the wrapper carries it.
+          <span title={atTreeLimit ? limitMessage : undefined}>
+            <button
+              type="button"
+              disabled={!canCreate}
+              onClick={() => setCreateOpen(true)}
+              className={primaryButton}
+            >
+              New Tree
+            </button>
+          </span>
+        )}
       </div>
 
-      {atTreeLimit && (
+      {canCreateTree && atTreeLimit && (
         <p className={mutedText}>
           {limitMessage}{" "}
           <Link href="/pricing" className="underline">
@@ -91,15 +96,23 @@ export function TreeDashboard({
       {trees.data?.length === 0 && (
         <div className="rounded-lg border border-dashed border-gray-300 px-6 py-16 text-center dark:border-gray-700">
           <h2 className="text-lg font-semibold">No family trees yet</h2>
-          <p className={`mb-4 mt-1 ${mutedText}`}>Start by creating a tree for your family.</p>
-          <button
-            type="button"
-            disabled={!canCreate}
-            onClick={() => setCreateOpen(true)}
-            className={primaryButton}
-          >
-            Create your first tree
-          </button>
+          {canCreateTree ? (
+            <>
+              <p className={`mb-4 mt-1 ${mutedText}`}>Start by creating a tree for your family.</p>
+              <button
+                type="button"
+                disabled={!canCreate}
+                onClick={() => setCreateOpen(true)}
+                className={primaryButton}
+              >
+                Create your first tree
+              </button>
+            </>
+          ) : (
+            <p className={`mt-1 ${mutedText}`}>
+              A family tree will appear here once its Owner or an Editor invites you.
+            </p>
+          )}
         </div>
       )}
 
@@ -111,7 +124,7 @@ export function TreeDashboard({
         </ul>
       )}
 
-      <CreateTreeModal open={createOpen} onClose={() => setCreateOpen(false)} />
+      {canCreateTree && <CreateTreeModal open={createOpen} onClose={() => setCreateOpen(false)} />}
     </main>
   );
 }

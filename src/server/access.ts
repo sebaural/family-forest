@@ -28,3 +28,27 @@ export async function assertTreeAccess(
   }
   return { ownerId: tree.ownerId, role };
 }
+
+export const CREATE_TREE_FORBIDDEN = "Only tree Owners and Editors can create a new tree.";
+
+/**
+ * Only an account that owns a tree or is an approved Editor on one may start a
+ * new tree. Viewers and new accounts join existing trees by invitation. Admins
+ * are exempt so a tree can always be started.
+ */
+export async function canCreateTree(userId: string): Promise<boolean> {
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: {
+      role: true,
+      _count: {
+        select: {
+          trees: true,
+          collaborations: { where: { role: "EDITOR", approvedAt: { not: null } } },
+        },
+      },
+    },
+  });
+  if (!user) return false;
+  return user.role === "ADMIN" || user._count.trees > 0 || user._count.collaborations > 0;
+}
