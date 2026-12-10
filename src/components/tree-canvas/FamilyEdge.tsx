@@ -1,25 +1,42 @@
 "use client";
 
 import { BaseEdge, useInternalNodes, type EdgeProps, type InternalNode } from "@xyflow/react";
-import { CHILD_LINE_COLOR, type FamilyEdgeType } from "@/hooks/useTreeGraph";
+import type { CSSProperties } from "react";
+import type { FamilyEdgeType } from "@/hooks/useTreeGraph";
 import { NODE_HEIGHT, NODE_WIDTH } from "@/lib/tree-layout";
 
-const LINE_STYLE = { stroke: "var(--accent)", strokeWidth: 1 };
-const CHILD_LINE_STYLE = { stroke: CHILD_LINE_COLOR, strokeWidth: 1 };
-const DOT_RADIUS = 3.5;
+const PARENT_LINE: CSSProperties = { stroke: "var(--line-parent)", strokeWidth: 1.5 };
+const CHILD_LINE: CSSProperties = { stroke: "var(--line-child)", strokeWidth: 1.5 };
+const ACTIVE_LINE: CSSProperties = {
+  stroke: "var(--line-active)",
+  strokeWidth: 2.25,
+  filter: "drop-shadow(0 0 3px var(--line-active))",
+};
+const DOT_RADIUS = 4;
 
 function bottomCentre(node: InternalNode) {
   const { x, y } = node.internals.positionAbsolute;
-  return { x: x + (node.measured.width ?? NODE_WIDTH) / 2, y: y + (node.measured.height ?? NODE_HEIGHT) };
+  return {
+    id: node.id,
+    x: x + (node.measured.width ?? NODE_WIDTH) / 2,
+    y: y + (node.measured.height ?? NODE_HEIGHT),
+  };
+}
+
+/** A vertical S-curve: leaves and arrives straight up/down, bending halfway. */
+function sCurve(x1: number, y1: number, x2: number, y2: number) {
+  const midY = (y1 + y2) / 2;
+  return `M ${x1},${y1} C ${x1},${midY} ${x2},${midY} ${x2},${y2}`;
 }
 
 /**
- * A child's line from its parents' meeting point: the dot sits below the
- * parents' average centre, halfway down to the highest child. It follows the
- * cards live, so dragging a parent or child moves the lines too. Lines to
- * children have their own colour and an arrowhead.
+ * A child's line from its parents' meeting point. The dot sits below the
+ * parents' average centre, halfway down to the highest child. Parents' lines
+ * (teal) curve into the dot, and one curve (purple) runs from the dot to each
+ * child. Lines on the selected person's line glow gold. It follows the cards
+ * live, so dragging a parent or child moves the lines too.
  */
-export function FamilyEdge({ id, targetX, targetY, markerEnd, data }: EdgeProps<FamilyEdgeType>) {
+export function FamilyEdge({ id, targetX, targetY, data }: EdgeProps<FamilyEdgeType>) {
   const parentIds = data?.parentIds ?? [];
   const childIds = data?.childIds ?? [];
   // Compared shallowly inside the hook, so a fresh array each render is fine.
@@ -36,33 +53,36 @@ export function FamilyEdge({ id, targetX, targetY, markerEnd, data }: EdgeProps<
   const childTop = childTops.length ? Math.min(...childTops) : targetY;
   const jx = parents.reduce((sum, p) => sum + p.x, 0) / parents.length;
   const jy = childTop > parentBottom ? (parentBottom + childTop) / 2 : parentBottom + 40;
-
-  // The child's line starts at the dot's rim and ends in an arrow at the child.
-  const length = Math.hypot(targetX - jx, targetY - jy) || 1;
-  const startX = jx + ((targetX - jx) / length) * DOT_RADIUS;
-  const startY = jy + ((targetY - jy) / length) * DOT_RADIUS;
+  const activeParents = new Set(data?.activeParentIds ?? []);
+  const opacity = data?.dimmed ? 0.2 : 1;
 
   return (
-    <>
+    <g style={{ opacity, transition: "opacity 150ms" }}>
       <BaseEdge
         id={id}
-        path={`M ${startX},${startY} L ${targetX},${targetY}`}
-        style={CHILD_LINE_STYLE}
-        markerEnd={markerEnd}
+        path={sCurve(jx, jy + DOT_RADIUS, targetX, targetY)}
+        style={data?.active ? ACTIVE_LINE : CHILD_LINE}
       />
       {data?.drawParents && (
         <>
           {parents.map((p, index) => (
             <BaseEdge
-              key={index}
+              key={p.id}
               id={`${id}:parent:${index}`}
-              path={`M ${p.x},${p.y} L ${jx},${jy}`}
-              style={LINE_STYLE}
+              path={sCurve(p.x, p.y, jx, jy - DOT_RADIUS)}
+              style={activeParents.has(p.id) ? ACTIVE_LINE : PARENT_LINE}
             />
           ))}
-          <circle cx={jx} cy={jy} r={DOT_RADIUS} fill="var(--accent)" />
+          <circle
+            cx={jx}
+            cy={jy}
+            r={DOT_RADIUS}
+            fill={activeParents.size ? "var(--line-active)" : "var(--line-parent)"}
+            stroke="var(--canvas)"
+            strokeWidth={1.5}
+          />
         </>
       )}
-    </>
+    </g>
   );
 }

@@ -3,6 +3,8 @@ import { render } from "@react-email/render";
 import { createElement } from "react";
 import { Resend } from "resend";
 import AccessApprovedEmail from "@/emails/AccessApprovedEmail";
+import AccountExpiringEmail from "@/emails/AccountExpiringEmail";
+import AccountLockedEmail from "@/emails/AccountLockedEmail";
 import ApprovalRequestEmail from "@/emails/ApprovalRequestEmail";
 import DigestEmail, { type DigestTree } from "@/emails/DigestEmail";
 import InviteAcceptedEmail from "@/emails/InviteAcceptedEmail";
@@ -171,6 +173,44 @@ export function sendDigestEmail(input: {
       name: input.name,
       trees: input.trees,
       settingsUrl: appUrl("/settings/notifications"),
+    }),
+  });
+}
+
+const longDate = (date: Date) =>
+  date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+/** Reminder 30, 7 and 1 days before the free year ends. */
+export function sendAccountExpiringEmail(input: {
+  to: string;
+  name: string | null;
+  daysLeft: number;
+  freeUntil: Date;
+}): Promise<boolean> {
+  const when = input.daysLeft <= 1 ? "tomorrow" : `in ${input.daysLeft} days`;
+  return sendTemplate({
+    to: input.to,
+    subject: `Your FamilyForest free year ends ${when}`,
+    label: "account-expiring",
+    element: createElement(AccountExpiringEmail, {
+      name: input.name,
+      daysLeft: input.daysLeft,
+      freeUntil: longDate(input.freeUntil),
+      pricingUrl: appUrl("/pricing"),
+    }),
+  });
+}
+
+/** Sent once the free year has ended: read-only now, deleted on deleteAt. */
+export function sendAccountLockedEmail(input: { to: string; name: string | null; deleteAt: Date }): Promise<boolean> {
+  return sendTemplate({
+    to: input.to,
+    subject: "Your FamilyForest account is now read-only",
+    label: "account-locked",
+    element: createElement(AccountLockedEmail, {
+      name: input.name,
+      deleteAt: longDate(input.deleteAt),
+      pricingUrl: appUrl("/pricing"),
     }),
   });
 }

@@ -6,14 +6,10 @@ import { userPicture } from "@/lib/user-picture";
 import { ONBOARDING_COMPLETE } from "@/lib/onboarding";
 import { PHOTO_MAX_BYTES, PHOTO_TYPES, type PhotoContentType } from "@/lib/photo";
 import { getPlan, PLAN_LIMITS } from "@/lib/plan-limits";
-import {
-  avatarPrefix,
-  createPhotoUploadUrl,
-  deleteAvatarFolder,
-  deletePhotoByUrl,
-  deleteTreePhotos,
-} from "@/lib/r2";
+import { avatarPrefix, createPhotoUploadUrl, deletePhotoByUrl } from "@/lib/r2";
 import { broadcastTreeEvent } from "@/lib/realtime";
+import { deleteUserCompletely } from "@/server/account-delete";
+import { getAccountStatus } from "@/server/account-status";
 import { optimiseAvatar } from "@/server/photo-optimise";
 import { protectedProcedure, router } from "@/server/trpc";
 
@@ -56,6 +52,8 @@ export const userRouter = router({
       /** Owns at least one tree, so the weekly digest applies to them. */
       ownsTree: _count.trees > 0,
       providers: Array.from(new Set(accounts.map((account) => account.provider))),
+      /** Where the account is in its free year, for the expiry banner. */
+      account: await getAccountStatus(ctx.session.user.id),
     };
   }),
 
@@ -251,30 +249,15 @@ export const userRouter = router({
   deleteAccount: protectedProcedure
     .input(z.object({ email: z.string().trim().toLowerCase().max(320) }))
     .mutation(async ({ ctx, input }) => {
-      const userId = ctx.session.user.id;
-      const { ownedTreeIds, sharedTreeIds } = await db.$transaction(async (tx) => {
-        const user = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true } });
+      await deleteUserCompletely(ctx.session.user.id, async (tx) => {
+        const user = await tx.user.findUniqueOrThrow({
+          where: { id: ctx.session.user.id },
+          select: { email: true },
+        });
         if (user.email.toLowerCase() !== input.email) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "The email address doesn't match" });
         }
-        const [owned, shared] = await Promise.all([
-          tx.familyTree.findMany({ where: { ownerId: userId }, select: { id: true } }),
-          tx.treeCollaborator.findMany({ where: { userId }, select: { treeId: true } }),
-        ]);
-        await tx.user.delete({ where: { id: userId } });
-        return {
-          ownedTreeIds: owned.map((tree) => tree.id),
-          sharedTreeIds: shared.map((row) => row.treeId),
-        };
       });
-
-      for (const treeId of ownedTreeIds) await deleteTreePhotos(treeId);
-      // Collaborators with a deleted tree open are sent back to their dashboard;
-      // owners of trees the user had joined see the access list update.
-      await Promise.all(
-        [...ownedTreeIds, ...sharedTreeIds].map((treeId) => broadcastTreeEvent(treeId, "access_changed")),
-      );
-      await deleteAvatarFolder(userId);
       return { ok: true as const };
     }),
 });

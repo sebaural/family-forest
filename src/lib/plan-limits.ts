@@ -1,3 +1,4 @@
+import { isPaid } from "@/lib/account-lifecycle";
 import { db } from "@/lib/db";
 
 export const PLAN_LIMITS = {
@@ -9,12 +10,21 @@ export const PLAN_LIMITS = {
 export type PlanName = keyof typeof PLAN_LIMITS;
 export type PlanLimits = (typeof PLAN_LIMITS)[PlanName];
 
+/** The plan in force: a paid plan only while it is current (see isPaid), otherwise FREE. */
 export async function getPlan(userId: string): Promise<PlanName> {
-  const sub = await db.subscription.findUnique({ where: { userId }, select: { plan: true } });
-  const plan = sub?.plan ?? "FREE";
-  return plan in PLAN_LIMITS ? plan : "FREE";
+  const sub = await db.subscription.findUnique({
+    where: { userId },
+    select: { plan: true, status: true, currentPeriodEnd: true, freeUntil: true },
+  });
+  if (!sub || !isPaid(sub)) return "FREE";
+  return sub.plan in PLAN_LIMITS ? sub.plan : "FREE";
 }
 
 export async function getPlanLimits(userId: string): Promise<PlanLimits> {
   return PLAN_LIMITS[await getPlan(userId)];
+}
+
+/** Shown when an add would pass the owner's member cap (counted across all their trees). */
+export function memberLimitMessage(limit: number): string {
+  return `You've reached the ${limit}-member limit across your trees. Upgrade to Pro for unlimited members.`;
 }

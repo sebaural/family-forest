@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AccountStatusBanner } from "@/components/account/AccountStatusBanner";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { UserMenu } from "@/components/user/UserMenu";
 import { auth } from "@/lib/auth";
 import { sessionExpiredPath, sessionStatus } from "@/server/session";
@@ -20,8 +22,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Link href="/dashboard" className="font-semibold">
           FamilyForest
         </Link>
-        <UserMenu initialName={session.user.name ?? null} email={session.user.email ?? ""} />
+        <div className="flex min-w-0 items-center gap-3">
+          <ThemeToggle />
+          <UserMenu initialName={session.user.name ?? null} email={session.user.email ?? ""} />
+        </div>
       </header>
+      <AccountStatusBanner />
       {children}
     </div>
   );

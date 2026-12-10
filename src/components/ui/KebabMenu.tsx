@@ -17,10 +17,16 @@ export function KebabMenu({
   label,
   items,
   icon = "⋮",
+  buttonClassName = "rounded px-2 py-1 text-lg leading-none hover:bg-gray-100 dark:hover:bg-gray-800",
+  menuClassName = "right-0 w-44",
 }: {
   label: string;
   items: KebabMenuItem[];
   icon?: ReactNode;
+  /** Replaces the default small icon-button look. */
+  buttonClassName?: string;
+  /** Position and width of the menu (default: right-aligned, 11 rem). */
+  menuClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -51,14 +57,14 @@ export function KebabMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="rounded px-2 py-1 text-lg leading-none hover:bg-gray-100 dark:hover:bg-gray-800"
+        className={buttonClassName}
       >
         {icon}
       </button>
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-10 mt-1 w-44 rounded border border-gray-200 bg-background py-1 shadow-lg dark:border-gray-700"
+          className={`absolute ${menuClassName} z-30 mt-1 rounded border border-gray-200 bg-background py-1 shadow-lg dark:border-gray-700`}
         >
           {items.map((item) => (
             <button

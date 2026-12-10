@@ -3,6 +3,7 @@
 import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+import { addDays, FREE_TERM_DAYS } from "@/lib/account-lifecycle";
 import { db } from "@/lib/db";
 import { sendWelcomeEmail } from "@/lib/email";
 
@@ -42,7 +43,7 @@ export async function signUp(
         name,
         email,
         password: passwordHash,
-        subscription: { create: { plan: "FREE" } },
+        subscription: { create: { plan: "FREE", freeUntil: addDays(new Date(), FREE_TERM_DAYS) } },
       },
       select: { id: true },
     });

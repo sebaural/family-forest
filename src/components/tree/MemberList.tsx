@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { inputClass, mutedText } from "@/components/ui/styles";
 import { formatLifeYears, memberFullName, memberInitials } from "@/lib/member-format";
+import { memberMatches } from "@/lib/member-search";
 import type { Member } from "@/trpc/types";
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -53,13 +54,18 @@ interface MemberListProps {
   members: Member[];
   selectedId: string | null;
   onSelect: (memberId: string) => void;
+  /** Search text from the workspace header; when given, the list has no search box of its own. */
+  query?: string;
 }
 
-export function MemberList({ members, selectedId, onSelect }: MemberListProps) {
-  const [query, setQuery] = useState("");
+export function MemberList({ members, selectedId, onSelect, query: externalQuery }: MemberListProps) {
+  const [ownQuery, setQuery] = useState("");
+  const query = externalQuery ?? ownQuery;
+  const hasOwnSearch = externalQuery === undefined;
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (!hasOwnSearch) return;
     const onKeyDown = (event: KeyboardEvent) => {
       // A modal is open: the search input behind it can't take focus.
       if (document.querySelector("dialog[open]")) return;
@@ -72,16 +78,16 @@ export function MemberList({ members, selectedId, onSelect }: MemberListProps) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [hasOwnSearch]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return members;
-    return members.filter((member) => memberFullName(member).toLowerCase().includes(q));
+    if (!query.trim()) return members;
+    return members.filter((member) => memberMatches(member, query));
   }, [members, query]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
+      {hasOwnSearch && (
       <div className="relative">
         <input
           ref={inputRef}
@@ -106,6 +112,7 @@ export function MemberList({ members, selectedId, onSelect }: MemberListProps) {
           </button>
         )}
       </div>
+      )}
 
       {filtered.length === 0 && query.trim() && <p className={mutedText}>No members match</p>}
 

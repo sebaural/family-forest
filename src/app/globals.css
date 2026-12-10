@@ -2,16 +2,55 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Theme tokens. The html "dark" class is set before first paint by the script in
+ * the root layout (src/lib/theme.ts): a saved Light/Dark choice, or the OS setting.
+ */
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --muted: #6b7280;
+
+  /* Tree canvas */
+  --canvas: #f7f7f4;
+  --canvas-dots: #d4d4cf;
+  --lane: rgba(15, 23, 42, 0.025);
+  --lane-alt: rgba(15, 23, 42, 0.05);
+  --card: #ffffff;
+  --card-border: #e5e7eb;
+
+  /* Relationship lines */
+  --accent: #0f766e;
+  --green: #16a34a;
+  --amber: #d97706;
+  --line-parent: #2f8f7f;
+  --line-child: #9b4fc4;
+  --line-spouse: #16a34a;
+  --line-partner: #d97706;
+  --line-active: #e0a526;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root.dark {
+  color-scheme: dark;
+  --background: #0f1418;
+  --foreground: #e7ebee;
+  --muted: #94a3b8;
+
+  --canvas: #12181d;
+  --canvas-dots: #2a333b;
+  --lane: rgba(255, 255, 255, 0.02);
+  --lane-alt: rgba(255, 255, 255, 0.045);
+  --card: #1b232a;
+  --card-border: #2e3942;
+
+  --accent: #2dd4bf;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --line-parent: #3cc7b0;
+  --line-child: #b77ce0;
+  --line-spouse: #4ade80;
+  --line-partner: #fbbf24;
+  --line-active: #f2c14e;
 }
 
 body {
@@ -19,19 +58,15 @@ body {
   background: var(--background);
 }
 
-/* Tree canvas: edge colours by relationship type. */
-:root {
-  --accent: #0f766e;
-  --green: #16a34a;
-  --amber: #d97706;
+/* React Flow picks colours with light-dark(); make it follow our theme, not only the OS. */
+.react-flow {
+  color-scheme: light;
+  --xy-background-color: var(--canvas);
+  --xy-background-pattern-color: var(--canvas-dots);
+  --xy-minimap-background-color: var(--card);
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --accent: #2dd4bf;
-    --green: #4ade80;
-    --amber: #fbbf24;
-  }
+:root.dark .react-flow {
+  color-scheme: dark;
 }
 
 /* Nodes glide to new layout positions; not while dragging, which must follow the pointer. */
@@ -78,7 +113,15 @@ dialog.ff-drawer[open] {
     animation: ff-slide-up 220ms ease-out;
   }
 }
+/* The docked member panel beside the graph slides in from the right. */
+.ff-panel-in {
+  animation: ff-slide-in-right 180ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ff-panel-in {
+    animation: none;
+  }
   dialog.ff-drawer[open] {
     animation: none;
   }

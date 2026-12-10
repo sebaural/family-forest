@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { userPicture } from "@/lib/user-picture";
 import { PHOTO_MAX_BYTES, PHOTO_TYPES, type PhotoContentType } from "@/lib/photo";
-import { getPlanLimits } from "@/lib/plan-limits";
+import { getPlanLimits, memberLimitMessage } from "@/lib/plan-limits";
 import { broadcastTreeEvent } from "@/lib/realtime";
 import { createPhotoUploadUrl, deletePhotoByUrl, treePhotoPrefix } from "@/lib/r2";
 import { actorLabel, logActivity, memberLabel } from "@/server/activity";
@@ -129,17 +129,17 @@ export const membersRouter = router({
       const userId = ctx.session.user.id;
       const { ownerId } = await assertTreeAccess(input.treeId, userId, "EDITOR");
 
-      // The member cap follows the tree owner's plan, not the editor's.
-      const [limits, count] = await Promise.all([
-        getPlanLimits(ownerId),
-        db.member.count({ where: { treeId: input.treeId } }),
-      ]);
-      if (count >= limits.members) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: `This tree has reached its ${limits.members}-member limit. Upgrade to Pro for unlimited members.`,
-        });
-      }
+      // The member cap follows the tree owner's plan, not the editor's, and counts
+      // every tree the owner has. Checked here for a quick answer, and again under
+      // a lock below so two adds at once can't both slip past it.
+      const limits = await getPlanLimits(ownerId);
+      const assertUnderCap = async (client: Pick<typeof db, "member">) => {
+        const count = await client.member.count({ where: { tree: { ownerId } } });
+        if (count >= limits.members) {
+          throw new TRPCError({ code: "FORBIDDEN", message: memberLimitMessage(limits.members) });
+        }
+      };
+      await assertUnderCap(db);
 
       assertTreePhoto(input.treeId, input.photoUrl);
 
@@ -187,6 +187,10 @@ export const membersRouter = router({
           ? userId
           : null;
       const created = await db.$transaction(async (tx) => {
+        if (Number.isFinite(limits.members)) {
+          await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${ownerId} FOR UPDATE`;
+          await assertUnderCap(tx);
+        }
         const member = await tx.member.create({
           data: {
             treeId,

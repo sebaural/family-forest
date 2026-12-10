@@ -32,7 +32,8 @@ export function PlanLimitBanner({ current, limit, resource }: PlanLimitBannerPro
           </>
         ) : (
           <>
-            You&apos;ve reached the {limit}-{singular} limit on the Free plan. {upgrade} to add more.
+            You&apos;ve reached the {limit}-{singular} limit
+            {resource === "members" ? " across your trees" : ""} on the Free plan. {upgrade} to add more.
           </>
         )}
       </p>
@@ -50,7 +51,8 @@ export function PlanLimitBanner({ current, limit, resource }: PlanLimitBannerPro
         </>
       ) : (
         <>
-          {current} of {limit} {resource} used on the Free plan. {upgrade} for unlimited {resource}.
+          {current} of {limit} {resource} used{resource === "members" ? " across your trees" : ""} on the Free plan.{" "}
+          {upgrade} for unlimited {resource}.
         </>
       )}
     </p>

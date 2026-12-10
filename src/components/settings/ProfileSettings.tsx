@@ -4,6 +4,7 @@ import { TRPCClientError } from "@trpc/client";
 import { useEffect, useRef, useState } from "react";
 import { SettingsLoading, SettingsSection } from "@/components/settings/shared";
 import { Spinner } from "@/components/ui/Spinner";
+import { ThemeChoiceField } from "@/components/ui/ThemeToggle";
 import { errorText, inputClass, mutedText, primaryButton, secondaryButton } from "@/components/ui/styles";
 import { UserAvatar } from "@/components/user/UserAvatar";
 import { isPhotoContentType, PHOTO_MAX_BYTES } from "@/lib/photo";
@@ -201,6 +202,9 @@ export function ProfileSettings() {
       </SettingsSection>
       <SettingsSection legend="Profile">
         <NameForm me={me.data} />
+      </SettingsSection>
+      <SettingsSection legend="Appearance" description="System follows your device's light or dark setting.">
+        <ThemeChoiceField />
       </SettingsSection>
     </div>
   );

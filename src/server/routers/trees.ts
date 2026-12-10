@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { PUBLIC_USER_SELECT, toPublicUser } from "@/lib/user-picture";
 import { getPlanLimits } from "@/lib/plan-limits";
+import { isReadOnly } from "@/server/account-status";
 import { deleteTreePhotos, isR2Configured } from "@/lib/r2";
 import { broadcastTreeEvent } from "@/lib/realtime";
 import { assertTreeAccess, canCreateTree, CREATE_TREE_FORBIDDEN } from "@/server/access";
@@ -72,8 +73,15 @@ export const treesRouter = router({
       }),
       getPlanLimits(ownerId),
     ]);
+    // The member cap counts every tree the owner has; a read-only owner locks the tree.
+    const [ownerMemberCount, locked] = await Promise.all([
+      db.member.count({ where: { tree: { ownerId } } }),
+      isReadOnly(ownerId),
+    ]);
     return {
       ...tree,
+      ownerMemberCount,
+      locked,
       owner: toPublicUser(tree.owner),
       collaborators: tree.collaborators.map((c) => ({ ...c, user: toPublicUser(c.user) })),
       role,
@@ -103,7 +111,8 @@ export const treesRouter = router({
     }),
 
   delete: protectedProcedure.input(z.object({ treeId })).mutation(async ({ ctx, input }) => {
-    await assertTreeAccess(input.treeId, ctx.session.user.id, "OWNER");
+    // Allowed on a locked tree, so a read-only owner can still remove their data.
+    await assertTreeAccess(input.treeId, ctx.session.user.id, "OWNER", { allowLocked: true });
     // Members, relationships, invitations and collaborators cascade.
     await db.familyTree.delete({ where: { id: input.treeId } });
     // Pictures live in R2, outside the cascade.

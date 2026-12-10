@@ -1,8 +1,8 @@
 import dagre from "@dagrejs/dagre";
 import type { Edge, Node } from "@xyflow/react";
 
-export const NODE_WIDTH = 96;
-export const NODE_HEIGHT = 112;
+export const NODE_WIDTH = 152;
+export const NODE_HEIGHT = 128;
 
 export interface LayoutOptions {
   rankdir: "TB" | "BT" | "LR" | "RL";
@@ -16,7 +16,8 @@ export interface LayoutPerson {
   birthTime: number | null;
 }
 
-const DEFAULT_OPTIONS: LayoutOptions = { rankdir: "TB", nodesep: 60, ranksep: 80 };
+// nodesep leaves room for the rings on spouse lines; ranksep for the curved family lines.
+export const DEFAULT_OPTIONS: LayoutOptions = { rankdir: "TB", nodesep: 48, ranksep: 96 };
 const UNKNOWN_PERSON: LayoutPerson = { gender: null, birthTime: null };
 
 /**
@@ -322,4 +323,31 @@ function orderRows(
   }
 
   finalX.forEach((x, id) => centres.set(id, { x, y: centres.get(id)!.y }));
+}
+
+/** One generation's band on the canvas, in flow coordinates. */
+export interface GenerationLane {
+  /** 1 for the top row. */
+  generation: number;
+  top: number;
+  bottom: number;
+  memberIds: string[];
+}
+
+/**
+ * Lanes from laid-out nodes: every generation shares one row (y), and the bands
+ * meet halfway between rows. Built from the computed layout, so dragging a card
+ * doesn't move the lanes.
+ */
+export function computeLanes(nodes: Node[], ranksep = DEFAULT_OPTIONS.ranksep): GenerationLane[] {
+  const rows = new Map<number, string[]>();
+  for (const node of nodes) rows.set(node.position.y, [...(rows.get(node.position.y) ?? []), node.id]);
+  return Array.from(rows.keys())
+    .sort((a, b) => a - b)
+    .map((y, index) => ({
+      generation: index + 1,
+      top: y - ranksep / 2,
+      bottom: y + NODE_HEIGHT + ranksep / 2,
+      memberIds: rows.get(y)!,
+    }));
 }

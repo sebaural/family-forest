@@ -7,8 +7,13 @@ export default function PricingPage() {
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col items-center justify-center gap-4 px-4 text-center">
       <h1 className="text-2xl font-semibold">Pricing</h1>
       <p className={mutedText}>
-        Paid plans with unlimited trees and members are coming soon. There&apos;s nothing to buy
-        yet, and your family tree stays safe on the Free plan.
+        Every FamilyForest account is free for its first year, with up to 25 family members across
+        your trees. After the free year an account needs a paid plan: without one it turns
+        read-only for 30 days and is then deleted, together with the trees it owns.
+      </p>
+      <p className={mutedText}>
+        Paid plans with unlimited members are coming soon. We&apos;ll email you 30, 7 and 1 days
+        before your free year ends.
       </p>
       <Link href="/dashboard" className={secondaryButton}>
         Back to your trees

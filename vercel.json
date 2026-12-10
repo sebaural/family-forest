@@ -8,6 +8,10 @@
       "schedule": "0 4 * * *"
     },
     {
+      "path": "/api/cron/account-expiry",
+      "schedule": "0 3 * * *"
+    },
+    {
       "path": "/api/cron/digest",
       "schedule": "0 8 * * 1"
     }

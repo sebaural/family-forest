@@ -4,6 +4,7 @@ import NextAuth from "next-auth";
 import { headers } from "next/headers";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
+import { addDays, FREE_TERM_DAYS } from "@/lib/account-lifecycle";
 import { authConfig } from "@/lib/auth.config";
 import { db } from "@/lib/db";
 import { sendWelcomeEmail } from "@/lib/email";
@@ -90,7 +91,12 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
       if (!user.id) return;
       await db.subscription.upsert({
         where: { userId: user.id },
-        create: { userId: user.id, plan: "FREE", status: "ACTIVE" },
+        create: {
+          userId: user.id,
+          plan: "FREE",
+          status: "ACTIVE",
+          freeUntil: addDays(new Date(), FREE_TERM_DAYS),
+        },
         update: {},
       });
       if (user.email) await sendWelcomeEmail({ to: user.email, name: user.name ?? null });
