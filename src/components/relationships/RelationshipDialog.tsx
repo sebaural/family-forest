@@ -10,16 +10,18 @@ import {
   primaryButton,
   secondaryButton,
 } from "@/components/ui/styles";
-import { memberFullName } from "@/lib/member-format";
+import { buildCouples, familyContext, relationHint, suggestedKind } from "@/lib/member-context";
+import { formatLifeYears, memberFullName } from "@/lib/member-format";
+import { memberMatches } from "@/lib/member-search";
 import {
   RELATIVE_KINDS,
-  RELATIVE_LABEL,
   RELATIVE_NOUN,
   relativeEdge,
   type RelativeKind,
 } from "@/lib/relationship-kind";
 import {
   buildKinship,
+  kindError,
   linkOptions,
   NEW_MEMBER_ID,
   subjectView,
@@ -28,6 +30,30 @@ import {
 import { getErrorMessage } from "@/lib/trpc-error";
 import { trpc } from "@/trpc/client";
 import type { Member } from "@/trpc/types";
+
+/** Each option reads as a sentence about the selected member: "Parent of Paul Smolin". */
+const RELATIVE_SENTENCE: Record<RelativeKind, string> = {
+  PARENT: "Parent of",
+  CHILD: "Child of",
+  SPOUSE: "Spouse of",
+  PARTNER: "Partner of",
+};
+
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
+/** A rule's message, said about the people in the dialog. */
+function shortReason(reason: string, kind: RelativeKind, subjectName: string, targetName: string): string {
+  switch (reason) {
+    case "A person can have at most two parents":
+      return `${kind === "PARENT" ? subjectName : targetName} already has two parents`;
+    case "A child must be born after their parent":
+      return `${targetName} was born before ${subjectName}`;
+    case "A parent must be born before their child":
+      return `${targetName} was born after ${subjectName}`;
+    default:
+      return lowerFirst(reason);
+  }
+}
 
 /**
  * The subject of the dialog: a saved member, or one still being added. A pending
@@ -77,10 +103,26 @@ function RelationshipForm({
     () => subjectMember ?? { id: NEW_MEMBER_ID, birthDate: pendingBirthDate },
     [subjectMember, pendingBirthDate],
   );
+  const kinship = useMemo(() => buildKinship(edges), [edges]);
+  const view = useMemo(() => subjectView(kinship, person), [kinship, person]);
+  const couples = useMemo(() => buildCouples(edges), [edges]);
+  const membersById = useMemo(() => new Map(candidates.map((other) => [other.id, other])), [candidates]);
   // Which kinds each candidate may take; candidates with none aren't offered.
-  const options = useMemo(
-    () => linkOptions(subjectView(buildKinship(edges), person), candidates),
-    [edges, person, candidates],
+  const options = useMemo(() => linkOptions(view, candidates), [view, candidates]);
+  // Years, family and kinship on each row, so members who share a name can be told apart.
+  const details = useMemo(
+    () =>
+      new Map(
+        candidates.map((other) => [
+          other.id,
+          {
+            years: formatLifeYears(other.birthDate, other.deathDate),
+            family: familyContext(other, kinship, couples, membersById),
+            hint: relationHint(view, other, couples),
+          },
+        ]),
+      ),
+    [candidates, kinship, couples, membersById, view],
   );
   const allows = (memberId: string, value: RelativeKind) => options.get(memberId)?.has(value) ?? false;
 
@@ -104,26 +146,61 @@ function RelationshipForm({
   const pickable = (memberId: string) =>
     !kind || (atLimit ? allows(memberId, kind) : (optionsWithPicks.get(memberId)?.has(kind) ?? false));
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return candidates.filter(
-      (other) =>
-        (targetIds.includes(other.id) ||
-          (options.has(other.id) &&
-            (!kind ||
-              (atLimit ? options.get(other.id)!.has(kind) : optionsWithPicks.get(other.id)?.has(kind))))) &&
-        (!q || memberFullName(other).toLowerCase().includes(q)),
-    );
-  }, [candidates, options, optionsWithPicks, targetIds, atLimit, kind, search]);
+  // Close relatives first, then by name; namesakes sit together, oldest first.
+  const sorted = useMemo(
+    () =>
+      [...candidates].sort(
+        (a, b) =>
+          Number(!details.get(a.id)?.hint) - Number(!details.get(b.id)?.hint) ||
+          memberFullName(a).localeCompare(memberFullName(b)) ||
+          (a.birthDate?.getTime() ?? Infinity) - (b.birthDate?.getTime() ?? Infinity),
+      ),
+    [candidates, details],
+  );
+
+  const filtered = useMemo(
+    () =>
+      sorted.filter(
+        (other) =>
+          (targetIds.includes(other.id) ||
+            (options.has(other.id) &&
+              (!kind ||
+                (atLimit ? options.get(other.id)!.has(kind) : optionsWithPicks.get(other.id)?.has(kind))))) &&
+          memberMatches(other, search),
+      ),
+    [sorted, options, optionsWithPicks, targetIds, atLimit, kind, search],
+  );
 
   const name = subject.kind === "saved" ? memberFullName(subject.member) : subject.name;
   const targets = targetIds
     .map((id) => candidates.find((other) => other.id === id))
     .filter((other): other is Member => Boolean(other));
   const targetNames = targets.map((other) => memberFullName(other));
+  // Why the one picked member can't take a kind, shown on that option.
+  const blockedReason = (value: RelativeKind): string | null => {
+    if (targets.length !== 1) return null;
+    const reason = kindError(view, targets[0], value);
+    return reason && shortReason(reason, value, name, targetNames[0]);
+  };
+  const suggestion =
+    targets.length === 1
+      ? suggestedKind(details.get(targets[0].id)?.hint ?? null, options.get(targets[0].id) ?? new Set())
+      : null;
+
+  const chooseKind = (next: RelativeKind) => {
+    setKind(next);
+    setTargetIds((ids) => ids.filter((id) => allows(id, next)).slice(0, maxPicksFor(next)));
+    addRelationship.reset();
+  };
 
   const toggle = (memberId: string) => {
     addRelationship.reset();
+    // Picking someone before a relationship pre-selects the likely one, e.g. a
+    // parent's spouse as the other parent; it can still be changed.
+    if (!kind) {
+      const likely = suggestedKind(details.get(memberId)?.hint ?? null, options.get(memberId) ?? new Set());
+      if (likely) setKind(likely);
+    }
     setTargetIds((ids) => {
       if (!multi) return [memberId];
       if (ids.includes(memberId)) return ids.filter((id) => id !== memberId);
@@ -164,38 +241,51 @@ function RelationshipForm({
 
   return (
     <form onSubmit={(event) => void submit(event)} className="space-y-4">
-      <label className="block space-y-1">
-        <span className="text-sm font-medium">Relationship</span>
-        <select
-          required
-          value={kind}
-          onChange={(event) => {
-            const next = event.target.value as RelativeKind;
-            setKind(next);
-            setTargetIds((ids) => ids.filter((id) => allows(id, next)).slice(0, maxPicksFor(next)));
-            addRelationship.reset();
-          }}
-          className={inputClass}
-        >
-          <option value="" disabled>
-            Choose a relationship…
-          </option>
-          {RELATIVE_KINDS.map((value) => (
-            <option
-              key={value}
-              value={value}
-              disabled={
-                targets.length
-                  ? !targets.every((other) => allows(other.id, value))
-                  : !Array.from(options.values()).some((kinds) => kinds.has(value))
-              }
-            >
-              {RELATIVE_LABEL[value]}
-            </option>
-          ))}
-        </select>
-        <span className={`block ${mutedText}`}>The selected family member&apos;s role toward {name}.</span>
-      </label>
+      <fieldset className="space-y-1">
+        <legend className="text-sm font-medium">Relationship</legend>
+        <span className={`block ${mutedText}`}>What the selected family member is to {name}.</span>
+        <div className="space-y-1 pt-1">
+          {RELATIVE_KINDS.map((value) => {
+            const reason = blockedReason(value);
+            const disabled = targets.length
+              ? !targets.every((other) => allows(other.id, value))
+              : !Array.from(options.values()).some((kinds) => kinds.has(value));
+            return (
+              <label
+                key={value}
+                className={`flex items-center gap-2 rounded px-2 py-1 text-sm ${
+                  disabled
+                    ? "cursor-not-allowed opacity-50"
+                    : "cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800"
+                } ${kind === value ? "bg-emerald-100 dark:bg-emerald-950" : ""}`}
+              >
+                <input
+                  type="radio"
+                  name="relationship-kind"
+                  value={value}
+                  checked={kind === value}
+                  disabled={disabled}
+                  onChange={() => chooseKind(value)}
+                  className="accent-emerald-600"
+                />
+                <span>
+                  {RELATIVE_SENTENCE[value]} {name}
+                </span>
+                {suggestion === value && !disabled && (
+                  <span className="rounded bg-emerald-100 px-1.5 text-xs text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">
+                    Suggested
+                  </span>
+                )}
+                {disabled && reason && (
+                  <span className="min-w-0 truncate text-xs text-gray-500 dark:text-gray-400" title={reason}>
+                    Not possible: {reason}
+                  </span>
+                )}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
 
       <div className="space-y-1">
         <label className="block space-y-1">
@@ -211,6 +301,8 @@ function RelationshipForm({
         <ul className="max-h-48 space-y-1 overflow-y-auto rounded border border-gray-200 p-1 dark:border-gray-800">
           {filtered.map((other) => {
             const selected = targetIds.includes(other.id);
+            const detail = details.get(other.id);
+            const subline = [detail?.years, detail?.family].filter(Boolean).join(" · ");
             const blocked = multi && !selected && (atLimit || !pickable(other.id));
             return (
               <li key={other.id}>
@@ -228,7 +320,21 @@ function RelationshipForm({
                       {selected ? "✓" : ""}
                     </span>
                   )}
-                  <span className="min-w-0 truncate">{memberFullName(other)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2">
+                      <span className="min-w-0 truncate">{memberFullName(other)}</span>
+                      {detail?.hint && (
+                        <span className="shrink-0 rounded bg-gray-100 px-1.5 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                          {detail.hint}
+                        </span>
+                      )}
+                    </span>
+                    {subline && (
+                      <span className="block truncate text-xs text-gray-500 dark:text-gray-400">
+                        {subline}
+                      </span>
+                    )}
+                  </span>
                 </button>
               </li>
             );
@@ -263,7 +369,14 @@ function RelationshipForm({
         </p>
       )}
 
-      <div className="flex justify-end gap-2">
+      <div className="flex items-center justify-end gap-2">
+        {!saving && (targets.length === 0 || !kind) && (
+          <span className={`mr-auto ${mutedText}`}>
+            {targets.length === 0
+              ? `Pick ${multi ? "family members" : "a family member"}`
+              : `Choose how ${targetNames.join(" and ")} ${targets.length > 1 ? "are" : "is"} related to ${name}`}
+          </span>
+        )}
         <button type="button" onClick={onClose} className={secondaryButton}>
           Cancel
         </button>

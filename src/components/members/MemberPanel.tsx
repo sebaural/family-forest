@@ -20,6 +20,7 @@ import {
   secondaryButton,
 } from "@/components/ui/styles";
 import {
+  formatLifeYears,
   fromDateInputValue,
   memberFullName,
   toDateInputValue,
@@ -268,6 +269,12 @@ export function MemberPanel({
   const [firstName, lastName] = form.watch(["firstName", "lastName"]);
   const saveError = addMember.error ?? updateMember.error;
   const newName = memberFullName({ firstName, lastName }).trim() || "this member";
+  // Namesakes are common (a grandson named after his grandfather), so this only informs.
+  const namesakes = useMemo(() => {
+    const typed = memberFullName({ firstName: firstName.trim(), lastName: lastName.trim() }).toLowerCase();
+    if (!firstName.trim() || !lastName.trim()) return [];
+    return members.filter((other) => other.id !== member?.id && memberFullName(other).toLowerCase() === typed);
+  }, [members, member?.id, firstName, lastName]);
   // Each existing member can be linked once; the canvas link already uses one.
   const candidates = useMemo(() => {
     const linkedIds = new Set([link?.member.id, ...pending.map((entry) => entry.member.id)]);
@@ -421,6 +428,18 @@ export function MemberPanel({
               <Field label="Last name" error={errors.lastName}>
                 <input {...form.register("lastName")} className={inputClass} />
               </Field>
+              {!member && namesakes.length > 0 && (
+                <p role="status" className={`sm:col-span-2 ${mutedText}`}>
+                  There&apos;s already{" "}
+                  {namesakes
+                    .map((other) => {
+                      const years = formatLifeYears(other.birthDate, other.deathDate);
+                      return years ? `a ${memberFullName(other)} (${years})` : `a ${memberFullName(other)}`;
+                    })
+                    .join(" and ")}{" "}
+                  in this tree. That&apos;s fine: dates and family details will tell them apart.
+                </p>
+              )}
               <Field label="Birth date" error={errors.birthDate}>
                 <input type="date" {...form.register("birthDate")} className={inputClass} />
               </Field>
