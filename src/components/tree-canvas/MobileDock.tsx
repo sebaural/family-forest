@@ -26,7 +26,9 @@ export function MobileDock({ actions }: { actions: DockAction[] }) {
             type="button"
             onClick={action.onSelect}
             disabled={action.disabled}
-            className="flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-[11px] text-[color:var(--muted)] hover:bg-gray-500/15 hover:text-[color:var(--foreground)] disabled:opacity-40"
+            aria-label={action.label}
+            title={action.label}
+            className="flex min-h-11 min-w-12 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1.5 text-[11px] text-[color:var(--muted)] hover:bg-gray-500/15 hover:text-[color:var(--foreground)] disabled:opacity-40"
           >
             {action.icon}
             {action.label}
@@ -60,6 +62,18 @@ export const DockIcons = {
       <circle cx="10" cy="10" r="5.5" />
       <circle cx="10" cy="10" r="1.5" fill="currentColor" />
       <path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3" />
+    </svg>
+  ),
+  zoomIn: (
+    <svg {...iconProps}>
+      <circle cx="8.5" cy="8.5" r="5.5" />
+      <path d="M12.5 12.5l5 5M6 8.5h5M8.5 6v5" />
+    </svg>
+  ),
+  zoomOut: (
+    <svg {...iconProps}>
+      <circle cx="8.5" cy="8.5" r="5.5" />
+      <path d="M12.5 12.5l5 5M6 8.5h5" />
     </svg>
   ),
   fit: (

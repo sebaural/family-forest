@@ -422,6 +422,8 @@ export function TreeWorkspace({
                     onSelect: () =>
                       selectedId ? canvasApi.current?.centerOn(selectedId) : canvasApi.current?.fit(),
                   },
+                  { label: "Zoom in", icon: DockIcons.zoomIn, onSelect: () => canvasApi.current?.zoomIn() },
+                  { label: "Zoom out", icon: DockIcons.zoomOut, onSelect: () => canvasApi.current?.zoomOut() },
                   { label: "Zoom Fit", icon: DockIcons.fit, onSelect: () => canvasApi.current?.fit() },
                   { label: "Share", icon: DockIcons.share, onSelect: () => setTreeDialog("share") },
                 ]}
