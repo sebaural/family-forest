@@ -8,6 +8,7 @@ import { DeleteMemberDialog } from "@/components/members/DeleteMemberDialog";
 import { MemberPanel, type MemberLink } from "@/components/members/MemberPanel";
 import { PlanLimitBanner } from "@/components/PlanLimitBanner";
 import { ShareDialog } from "@/components/share/ShareDialog";
+import { ShareMenuButton, ShareSheet } from "@/components/share/ShareMenu";
 import type { CanvasApi } from "@/components/tree-canvas/canvas-api";
 import { DockIcons, MobileDock } from "@/components/tree-canvas/MobileDock";
 import type { ImageFormat } from "@/components/tree-canvas/tree-export";
@@ -144,7 +145,7 @@ export function TreeWorkspace({
   const [deleteTarget, setDeleteTarget] = useState<Member | null>(null);
   const [activityOpen, setActivityOpen] = useState(false);
   const [view, setView] = useWorkspaceView(treeId, initialView);
-  const [treeDialog, setTreeDialog] = useState<"rename" | "delete" | "share" | null>(null);
+  const [treeDialog, setTreeDialog] = useState<"rename" | "delete" | "share" | "shareMenu" | null>(null);
   const [query, setQuery] = useState("");
   const [matchIndex, setMatchIndex] = useState(-1);
   const [viewOptions, setViewOptions] = useStoredState(viewOptionsKey(treeId), parseOptions);
@@ -252,7 +253,7 @@ export function TreeWorkspace({
 
   const mobileMenuItems: KebabMenuItem[] = [
     ...(isOwner ? [{ label: "Activity", onSelect: () => setActivityOpen(true) }] : []),
-    { label: "Share", onSelect: () => setTreeDialog("share") },
+    { label: "Share", onSelect: () => setTreeDialog("shareMenu") },
     ...(isGraph
       ? [
           { label: "Export SVG", separatorBefore: true, onSelect: () => void mobileExport.run("svg") },
@@ -330,10 +331,15 @@ export function TreeWorkspace({
             )}
             {viewToggle}
             {addMemberButton}
-            <button type="button" onClick={() => setTreeDialog("share")} className={toolButton}>
+            <ShareMenuButton
+              treeId={treeId}
+              treeName={name}
+              onInvite={() => setTreeDialog("share")}
+              buttonClassName={toolButton}
+            >
               <ShareIcon />
               Share
-            </button>
+            </ShareMenuButton>
             {isOwner && (
               <button type="button" onClick={() => setActivityOpen(true)} className={toolButton}>
                 <ActivityIcon />
@@ -425,7 +431,7 @@ export function TreeWorkspace({
                   { label: "Zoom in", icon: DockIcons.zoomIn, onSelect: () => canvasApi.current?.zoomIn() },
                   { label: "Zoom out", icon: DockIcons.zoomOut, onSelect: () => canvasApi.current?.zoomOut() },
                   { label: "Zoom Fit", icon: DockIcons.fit, onSelect: () => canvasApi.current?.fit() },
-                  { label: "Share", icon: DockIcons.share, onSelect: () => setTreeDialog("share") },
+                  { label: "Share", icon: DockIcons.share, onSelect: () => setTreeDialog("shareMenu") },
                 ]}
               />
             )}
@@ -547,6 +553,13 @@ export function TreeWorkspace({
         />
       )}
 
+      <ShareSheet
+        treeId={treeId}
+        treeName={name}
+        open={treeDialog === "shareMenu"}
+        onClose={() => setTreeDialog(null)}
+        onInvite={() => setTreeDialog("share")}
+      />
       <ShareDialog
         tree={tree.data}
         open={treeDialog === "share"}

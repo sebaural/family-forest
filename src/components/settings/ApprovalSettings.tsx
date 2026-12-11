@@ -59,7 +59,11 @@ export function ApprovalSettings() {
                   {entry.user.name && <span className={`ml-2 font-normal ${mutedText}`}>{entry.user.email}</span>}
                 </p>
                 <p className={`text-xs ${mutedText}`}>
-                  {entry.invitedBy ? `Invited by ${entry.invitedBy}` : "Invited"} to{" "}
+                  {entry.viaJoinLink
+                    ? "Asked to join via share link:"
+                    : entry.invitedBy
+                      ? `Invited by ${entry.invitedBy} to`
+                      : "Invited to"}{" "}
                   <strong>{entry.treeName}</strong> · {format(entry.requestedAt, "MMM d, yyyy")}
                 </p>
               </div>

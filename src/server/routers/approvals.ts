@@ -21,6 +21,7 @@ export const approvalsRouter = router({
       select: {
         treeId: true,
         createdAt: true,
+        viaJoinLink: true,
         tree: { select: { name: true } },
         user: { select: { id: true, name: true, email: true, image: true, avatarUrl: true } },
       },
@@ -58,6 +59,7 @@ export const approvalsRouter = router({
         image: userPicture(entry.user),
       },
       invitedBy: inviterOf.get(`${entry.treeId}:${entry.user.id}`) ?? null,
+      viaJoinLink: entry.viaJoinLink,
       requestedAt: entry.createdAt,
     }));
   }),

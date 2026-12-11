@@ -4,7 +4,8 @@ import { buttonStyle, EmailLayout, textStyle } from "./Layout";
 export interface ApprovalRequestEmailProps {
   personName: string;
   personEmail: string;
-  inviterName: string;
+  /** Who sent the invite; omitted when the person used the tree's share link. */
+  inviterName?: string;
   treeName: string;
   approvalsUrl: string;
 }
@@ -22,8 +23,10 @@ export default function ApprovalRequestEmail({
       footerNote="You get this email because you own the tree. They can't see it until you agree."
     >
       <Text style={textStyle}>
-        <strong>{personName}</strong> ({personEmail}) accepted {inviterName}&apos;s invitation to{" "}
-        <strong>{treeName}</strong> and is waiting for your approval.
+        <strong>{personName}</strong> ({personEmail}){" "}
+        {inviterName ? <>accepted {inviterName}&apos;s invitation to</> : <>asked to join</>}{" "}
+        <strong>{treeName}</strong>
+        {inviterName ? "" : " using its share link"} and is waiting for your approval.
       </Text>
       <Button href={approvalsUrl} style={buttonStyle}>
         Review the request

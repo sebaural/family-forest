@@ -80,11 +80,11 @@ function PersonRow({
   );
 }
 
-function CopyLink({ url }: { url: string }) {
+function CopyLink({ url, label = "Copy invite link" }: { url: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex gap-2">
-      <input readOnly value={url} aria-label="Invite link" className={`${inputClass} text-xs`} onFocus={(e) => e.target.select()} />
+      <input readOnly value={url} aria-label="Share link" className={`${inputClass} text-xs`} onFocus={(e) => e.target.select()} />
       <button
         type="button"
         className={secondaryButton}
@@ -92,9 +92,76 @@ function CopyLink({ url }: { url: string }) {
           void navigator.clipboard.writeText(url).then(() => setCopied(true));
         }}
       >
-        {copied ? "Copied" : "Copy invite link"}
+        {copied ? "Copied" : label}
       </button>
     </div>
+  );
+}
+
+/** Owner only: the tree's reusable share link, with reset and turn-off. */
+function JoinLinkSection({ treeId }: { treeId: string }) {
+  const utils = trpc.useUtils();
+  const link = trpc.joinLink.get.useQuery({ treeId });
+  const update = {
+    onSuccess: ({ url }: { url: string | null }) =>
+      utils.joinLink.get.setData({ treeId }, (old) => old && { ...old, url }),
+  };
+  const enable = trpc.joinLink.enable.useMutation(update);
+  const reset = trpc.joinLink.reset.useMutation(update);
+  const disable = trpc.joinLink.disable.useMutation(update);
+  const busy = enable.isPending || reset.isPending || disable.isPending;
+  const error = link.error ?? enable.error ?? reset.error ?? disable.error;
+  const url = link.data?.url;
+
+  return (
+    <section className="space-y-2">
+      <h3 className="text-sm font-semibold">Share link</h3>
+      <p className={`text-xs ${mutedText}`}>
+        Anyone with this link can ask to join as a viewer. You approve each request.
+      </p>
+      {url ? (
+        <>
+          <CopyLink url={url} label="Copy link" />
+          <div className="flex gap-3 text-sm">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => reset.mutate({ treeId })}
+              className="text-emerald-700 hover:underline disabled:opacity-50 dark:text-emerald-400"
+            >
+              Reset link
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => disable.mutate({ treeId })}
+              className="text-red-600 hover:underline disabled:opacity-50 dark:text-red-400"
+            >
+              Turn off
+            </button>
+            {busy && <Spinner />}
+          </div>
+          <p className={`text-xs ${mutedText}`}>Resetting or turning off stops the old link from working.</p>
+        </>
+      ) : (
+        link.data && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => enable.mutate({ treeId })}
+            className={secondaryButton}
+          >
+            {busy && <Spinner />}
+            Turn on share link
+          </button>
+        )
+      )}
+      {error && (
+        <p role="alert" className={errorText}>
+          {getErrorMessage(error)}
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -147,6 +214,7 @@ function ShareView({ tree }: { tree: TreeDetails }) {
 
   return (
     <div className="space-y-6">
+      {isOwner && <JoinLinkSection treeId={tree.id} />}
       <form
         className="space-y-3"
         onSubmit={(event) => {

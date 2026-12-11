@@ -125,7 +125,8 @@ export function sendApprovalRequestEmail(input: {
   to: string;
   personName: string;
   personEmail: string;
-  inviterName: string;
+  /** Who sent the invite; omitted when the person used the tree's share link. */
+  inviterName?: string;
   treeName: string;
 }): Promise<boolean> {
   return sendTemplate({

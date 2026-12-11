@@ -100,6 +100,9 @@ model FamilyTree {
   name        String
   description String?
   ownerId     String
+  // Reusable share link: anyone who opens /join/<token> can ask to join as a viewer,
+  // pending the owner's approval. null while the link is off; resetting replaces it.
+  joinToken   String?  @unique
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -113,12 +116,14 @@ model FamilyTree {
 
 // ── Collaborators ─────────────────────────────────────────────────────────
 model TreeCollaborator {
-  treeId     String
-  userId     String
-  role       CollabRole @default(VIEWER)
-  createdAt  DateTime   @default(now())
+  treeId      String
+  userId      String
+  role        CollabRole @default(VIEWER)
+  createdAt   DateTime   @default(now())
   // null while an invite sent by a non-owner awaits the owner's approval: no access yet.
-  approvedAt DateTime?
+  approvedAt  DateTime?
+  // Asked to join through the tree's share link rather than an email invite.
+  viaJoinLink Boolean    @default(false)
 
   tree FamilyTree @relation(fields: [treeId], references: [id], onDelete: Cascade)
   user User       @relation(fields: [userId], references: [id], onDelete: Cascade)

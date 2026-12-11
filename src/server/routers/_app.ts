@@ -1,6 +1,7 @@
 import { activityRouter } from "@/server/routers/activity";
 import { approvalsRouter } from "@/server/routers/approvals";
 import { invitationsRouter } from "@/server/routers/invitations";
+import { joinLinkRouter } from "@/server/routers/joinLink";
 import { membersRouter } from "@/server/routers/members";
 import { relationshipsRouter } from "@/server/routers/relationships";
 import { treesRouter } from "@/server/routers/trees";
@@ -15,6 +16,7 @@ export const appRouter = router({
   users: userRouter,
   invitations: invitationsRouter,
   approvals: approvalsRouter,
+  joinLink: joinLinkRouter,
 });
 
 export type AppRouter = typeof appRouter;
