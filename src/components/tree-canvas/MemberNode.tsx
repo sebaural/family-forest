@@ -42,7 +42,7 @@ export const MemberNode = memo(function MemberNode({ data, selected }: NodeProps
       title={name}
       data-member-id={member.id}
       data-dimmed={data.dimmed || undefined}
-      className={`group relative flex h-[128px] w-[152px] flex-col items-center rounded-xl border bg-[color:var(--card)] px-2 pb-2 pt-2.5 text-center text-[color:var(--foreground)] shadow-sm transition-[opacity,box-shadow,border-color] duration-150 ${border} ${
+      className={`group relative flex h-[128px] w-[152px] flex-col items-center rounded border bg-[color:var(--card)] px-2 pb-2 pt-2.5 text-center text-[color:var(--foreground)] shadow-sm transition-[opacity,box-shadow,border-color] duration-150 ${border} ${
         data.dimmed ? "opacity-25" : ""
       }`}
     >

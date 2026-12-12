@@ -95,7 +95,7 @@ body {
 .react-flow__node.selectable:focus-visible {
   outline: 2px solid #059669;
   outline-offset: 3px;
-  border-radius: 0.5rem;
+  border-radius: 0.25rem;
 }
 
 /* Drawers slide in from the right; below 640 px they're full-screen sheets that slide up. */

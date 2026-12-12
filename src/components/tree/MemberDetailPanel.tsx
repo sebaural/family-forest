@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { MemberPanel } from "@/components/members/MemberPanel";
 import { MemberAvatar } from "@/components/tree/MemberList";
-import { primaryButton, secondaryButton } from "@/components/ui/styles";
+import { secondaryButton } from "@/components/ui/styles";
 import { formatLifespan, memberFullName } from "@/lib/member-format";
 import { buildLineage } from "@/lib/tree-lineage";
 import { lifeStatus } from "@/lib/tree-view-options";
@@ -157,17 +157,9 @@ export function MemberDetailBody({
 
       {member.bio && <p className="whitespace-pre-line text-sm">{member.bio}</p>}
 
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => setEditing(true)} className={secondaryButton}>
-          {canEdit ? "✎ Edit Profile" : "All details"}
-        </button>
-        {canEdit && (
-          <button type="button" disabled title="Coming soon" className={`${primaryButton} opacity-60`}>
-            + Add Memories
-            <span className="ml-1.5 rounded bg-white/20 px-1 text-[10px] uppercase">Soon</span>
-          </button>
-        )}
-      </div>
+      <button type="button" onClick={() => setEditing(true)} className={secondaryButton}>
+        {canEdit ? "✎ Edit Profile" : "All details"}
+      </button>
     </div>
   );
 }
