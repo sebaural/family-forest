@@ -18,6 +18,7 @@
   --lane-alt: rgba(15, 23, 42, 0.05);
   --card: #ffffff;
   --card-border: #e5e7eb;
+  --member-card-border: #978c8f;
 
   /* Relationship lines */
   --accent: #0f766e;
@@ -42,6 +43,7 @@
   --lane-alt: rgba(255, 255, 255, 0.045);
   --card: #1b232a;
   --card-border: #2e3942;
+  --member-card-border: #739bbb;
 
   --accent: #2dd4bf;
   --green: #4ade80;

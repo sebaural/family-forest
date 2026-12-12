@@ -35,7 +35,7 @@ export const MemberNode = memo(function MemberNode({ data, selected }: NodeProps
       ? "border-amber-400 shadow-[0_0_0_2px_rgb(251_191_36/0.6)]"
       : data.highlighted
         ? "border-[color:var(--line-active)]"
-        : "border-[color:var(--card-border)]";
+        : "border-[color:var(--member-card-border)]";
 
   return (
     <div
