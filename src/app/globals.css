@@ -120,6 +120,80 @@ dialog.ff-drawer[open] {
   animation: ff-slide-in-right 180ms ease-out;
 }
 
+/*
+ * Landing page hero (src/components/landing/HeroTreeAnimation.tsx).
+ * Without animation the finished tree shows: new member and its line visible,
+ * form and pointer hidden. All motion is opt-in below, so reduced motion stays static.
+ */
+.ff-hero-form,
+.ff-hero-cursor {
+  opacity: 0;
+}
+.ff-hero-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.ff-hero-typing {
+  max-width: 7rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .ff-hero-add-btn,
+  .ff-hero-form,
+  .ff-hero-typing,
+  .ff-hero-cursor,
+  .ff-hero-line,
+  .ff-hero-new {
+    animation-duration: 9s;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
+  .ff-hero-add-btn { animation-name: ff-hero-add-btn; }
+  .ff-hero-form { animation-name: ff-hero-form; }
+  .ff-hero-typing { animation-name: ff-hero-typing; }
+  .ff-hero-cursor { animation-name: ff-hero-cursor; }
+  .ff-hero-line { animation-name: ff-hero-line; }
+  .ff-hero-new { animation-name: ff-hero-new; }
+}
+@keyframes ff-hero-cursor {
+  0% { opacity: 0; left: 38%; top: 62%; scale: 1; }
+  5% { opacity: 1; left: 38%; top: 62%; }
+  18% { left: calc(100% - 56px); top: -23px; scale: 1; }
+  21% { left: calc(100% - 56px); top: -23px; scale: 0.75; }
+  24% { left: calc(100% - 56px); top: -23px; scale: 1; }
+  32%, 48% { left: calc(54% + 40px); top: 52px; }
+  55% { left: calc(54% + 14px); top: 90px; scale: 1; }
+  58% { left: calc(54% + 14px); top: 90px; scale: 0.75; }
+  61% { left: calc(54% + 14px); top: 90px; scale: 1; opacity: 1; }
+  66%, 100% { left: calc(54% + 14px); top: 90px; opacity: 0; }
+}
+@keyframes ff-hero-add-btn {
+  0%, 19% { scale: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  21% { scale: 0.92; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.4); }
+  26%, 100% { scale: 1; box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+}
+@keyframes ff-hero-form {
+  0%, 23% { opacity: 0; translate: 0 -6px; }
+  27%, 59% { opacity: 1; translate: 0 0; }
+  64%, 100% { opacity: 0; translate: 0 -6px; }
+}
+@keyframes ff-hero-typing {
+  0%, 29% { max-width: 0; animation-timing-function: steps(13, end); }
+  47%, 100% { max-width: 7rem; }
+}
+@keyframes ff-hero-line {
+  0%, 62% { stroke-dashoffset: 1; opacity: 1; }
+  74%, 94% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes ff-hero-new {
+  0%, 68% { opacity: 0; scale: 0.8; }
+  78%, 94% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ff-panel-in {
     animation: none;
