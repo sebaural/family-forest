@@ -12,7 +12,7 @@ import { PricingSection } from "@/components/landing/PricingSection";
 import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "FamilyForest: map your family's story",
+  title: "FamilyForest: start your family tree in minutes",
   description:
     "Build an interactive family tree, invite your relatives to add what they know, and export it ready to print. Free for your first year.",
 };

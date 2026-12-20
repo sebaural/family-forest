@@ -73,7 +73,7 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
             ✨ New: share your tree with a join link
           </span>
           <h1 className="mt-5 text-4xl font-bold tracking-tight sm:text-5xl">
-            Map your family&apos;s story in minutes, not spreadsheets.
+            Start your family tree in minutes. Uncover the stories behind every name.
           </h1>
           <p className="mt-5 max-w-lg text-lg text-gray-600 dark:text-gray-400">
             An interactive family tree builder for private family collaboration, with exports ready to print.
