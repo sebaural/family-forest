@@ -86,7 +86,7 @@ export function PricingSection({ signedIn }: { signedIn: boolean }) {
   ];
 
   return (
-    <section id="pricing" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-20">
+    <section id="pricing" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-4 md:py-8">
       <SectionHeading
         title="Flexible plans for casual builders and family reunions"
         subtitle="Start free for a year. No card needed."

@@ -17,7 +17,7 @@ export function SoonBadge({ long = false }: { long?: boolean }) {
 
 export function SectionHeading({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <div className="mb-10 text-center">
+    <div className="mb-6 text-center md:mb-10">
       <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>
       {subtitle && <p className="mt-2 text-gray-600 dark:text-gray-400">{subtitle}</p>}
     </div>
@@ -67,7 +67,7 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
         aria-hidden="true"
         className="pointer-events-none absolute right-0 top-0 h-[36rem] w-[36rem] translate-x-1/4 rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.12),transparent)] dark:bg-[radial-gradient(closest-side,rgba(16,185,129,0.22),transparent)]"
       />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 md:grid-cols-2 md:py-24">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-4 py-4 md:grid-cols-2 md:gap-12 md:py-8">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
             ✨ New: share your tree with a join link
@@ -110,7 +110,7 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
 
 export function Features() {
   return (
-    <section id="features" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-20">
+    <section id="features" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-4 md:py-8">
       <SectionHeading title="Built for visual storytellers and family archivists" />
       <div className="grid gap-5 md:grid-cols-3">
         <article className={landingCard}>
@@ -230,7 +230,7 @@ export function Steps() {
       id="how-it-works"
       className="scroll-mt-16 border-y border-gray-200 bg-[var(--canvas)] dark:border-gray-800"
     >
-      <div className="mx-auto max-w-6xl px-4 py-20">
+      <div className="mx-auto max-w-6xl px-4 py-4 md:py-8">
         <SectionHeading title="Three simple steps to preserve your roots" />
         <ol className="grid gap-5 md:grid-cols-3">
           {STEPS.map((step, i) => (
@@ -255,7 +255,7 @@ export function Steps() {
 
 export function TrustStrip() {
   return (
-    <section className="mx-auto max-w-6xl px-4 pb-16">
+    <section className="mx-auto max-w-6xl px-4 py-4 md:py-8">
       <div className={`${landingCard} text-center`}>
         <h2 className="font-semibold">Your family history is yours to keep.</h2>
         <ul className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-gray-600 dark:text-gray-400">
@@ -276,7 +276,7 @@ export function TrustStrip() {
 
 export function FinalCta({ signedIn }: { signedIn: boolean }) {
   return (
-    <section className="mx-auto max-w-3xl px-4 pb-20">
+    <section className="mx-auto max-w-3xl px-4 py-4 md:py-8">
       <div className={`${landingCard} px-6 py-12 text-center`}>
         <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Preserve your roots before the stories fade.
@@ -318,7 +318,7 @@ function FooterLink({ href, label }: { href: Route | `#${string}`; label: string
 export function LandingFooter() {
   return (
     <footer className="border-t border-gray-200 dark:border-gray-800">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 text-sm sm:grid-cols-[2fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-4 md:py-8 text-sm sm:grid-cols-[2fr_1fr_1fr]">
         <div>
           <p className="font-semibold">🌳 FamilyForest</p>
           <p className="mt-2 text-gray-500">© 2026 FamilyForest. All rights reserved.</p>

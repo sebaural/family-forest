@@ -48,7 +48,10 @@ export function LandingHeader({ signedIn }: { signedIn: boolean }) {
                 Sign in
               </Link>
               <Link href="/auth/sign-up" className={`${primaryButton} whitespace-nowrap`}>
-                Start free<span className="hidden sm:inline"> tree</span>
+                {/* One span: the button is a flex container, and its gap would split the words. */}
+                <span>
+                  Start free<span className="hidden sm:inline"> tree</span>
+                </span>
               </Link>
             </>
           )}
