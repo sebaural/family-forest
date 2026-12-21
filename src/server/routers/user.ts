@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+import { configuredOAuthProviders } from "@/lib/auth.config";
 import { db } from "@/lib/db";
 import { userPicture } from "@/lib/user-picture";
 import { ONBOARDING_COMPLETE } from "@/lib/onboarding";
@@ -51,7 +52,10 @@ export const userRouter = router({
       hasPassword: password !== null,
       /** Owns at least one tree, so the weekly digest applies to them. */
       ownsTree: _count.trees > 0,
-      providers: Array.from(new Set(accounts.map((account) => account.provider))),
+      /** Linked providers that are still configured for sign-in. */
+      providers: Array.from(new Set(accounts.map((account) => account.provider))).filter((provider) =>
+        configuredOAuthProviders.some((configured) => configured.id === provider),
+      ),
       /** Where the account is in its free year, for the expiry banner. */
       account: await getAccountStatus(ctx.session.user.id),
     };
@@ -183,6 +187,42 @@ export const userRouter = router({
         });
       });
       return { signedOutSessions: count };
+    }),
+
+  /**
+   * Gives an account that has only signed in with a provider its first password,
+   * so it can sign in with email and password. Refused once a password exists:
+   * changing one goes through `changePassword`, which checks the current one.
+   */
+  setPassword: protectedProcedure
+    .input(
+      z
+        .object({
+          newPassword: z
+            .string()
+            .min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters`)
+            .max(200),
+          confirmPassword: z.string(),
+        })
+        .refine((value) => value.newPassword === value.confirmPassword, {
+          message: "The new passwords don't match",
+          path: ["confirmPassword"],
+        }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const hash = await bcrypt.hash(input.newPassword, 12);
+      // Only sets it while it is still null, so two requests can't race past the check.
+      const { count } = await db.user.updateMany({
+        where: { id: ctx.session.user.id, password: null },
+        data: { password: hash },
+      });
+      if (count === 0) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "This account already has a password. Change it instead.",
+        });
+      }
+      return { ok: true as const };
     }),
 
   /** The caller's active sessions, newest activity first. */

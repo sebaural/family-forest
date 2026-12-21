@@ -24,7 +24,7 @@ export function UserAvatar({
 }) {
   if (src) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- avatar hosts (R2, GitHub, Google) vary
+      // eslint-disable-next-line @next/next/no-img-element -- avatar hosts (R2, Google) vary
       <img src={src} alt="" referrerPolicy="no-referrer" className={`${SIZES[size]} shrink-0 rounded-full object-cover`} />
     );
   }

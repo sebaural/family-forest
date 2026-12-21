@@ -1,13 +1,12 @@
 import type { NextAuthConfig } from "next-auth";
 import type { Provider } from "next-auth/providers";
-import GitHub from "next-auth/providers/github";
 import Google from "next-auth/providers/google";
 import { env } from "@/env";
 
 // Edge-safe config shared by middleware and the full NextAuth instance in
 // `@/lib/auth`. It must not import Prisma, bcrypt or other Node-only code.
 
-export type OAuthProviderId = "google" | "github";
+export type OAuthProviderId = "google";
 
 const oauthProviders: Provider[] = [];
 export const configuredOAuthProviders: { id: OAuthProviderId; name: string }[] = [];
@@ -18,13 +17,6 @@ if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
     Google({ clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET }),
   );
   configuredOAuthProviders.push({ id: "google", name: "Google" });
-}
-
-if (env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) {
-  oauthProviders.push(
-    GitHub({ clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET }),
-  );
-  configuredOAuthProviders.push({ id: "github", name: "GitHub" });
 }
 
 export const authConfig = {

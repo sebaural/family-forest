@@ -58,7 +58,7 @@ export async function signInWithCredentials(
   return {};
 }
 
-const providerSchema = z.enum(["google", "github"]);
+const providerSchema = z.enum(["google"]);
 
 export async function signInWithProvider(formData: FormData): Promise<void> {
   const provider = providerSchema.parse(formData.get("provider"));

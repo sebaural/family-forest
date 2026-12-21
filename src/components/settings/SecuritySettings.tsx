@@ -9,8 +9,70 @@ import { getErrorMessage } from "@/lib/trpc-error";
 import { describeUserAgent } from "@/lib/user-agent";
 import { trpc } from "@/trpc/client";
 
-const PROVIDER_NAMES: Record<string, string> = { github: "GitHub", google: "Google" };
+const PROVIDER_NAMES: Record<string, string> = { google: "Google" };
 const PASSWORD_MIN_LENGTH = 12;
+
+/** Lets an account that only ever signed in with a provider choose its first password. */
+function SetPasswordForm() {
+  const utils = trpc.useUtils();
+  const [values, setValues] = useState({ newPassword: "", confirmPassword: "" });
+  const [localError, setLocalError] = useState<string | null>(null);
+  const set = trpc.users.setPassword.useMutation({
+    // `me.hasPassword` flips, so the section swaps to the change-password form.
+    onSuccess: () => utils.users.me.invalidate(),
+  });
+
+  const field = (key: keyof typeof values, label: string, hint?: string) => (
+    <div className="space-y-1">
+      <label className="block space-y-1">
+        <span className="text-sm font-medium">{label}</span>
+        <input
+          type="password"
+          required
+          autoComplete="new-password"
+          value={values[key]}
+          minLength={PASSWORD_MIN_LENGTH}
+          aria-describedby={hint ? `set-${key}-hint` : undefined}
+          onChange={(event) => setValues((prev) => ({ ...prev, [key]: event.target.value }))}
+          className={inputClass}
+        />
+      </label>
+      {hint && (
+        <p id={`set-${key}-hint`} className={`text-xs ${mutedText}`}>
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+
+  return (
+    <form
+      className="max-w-sm space-y-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setLocalError(null);
+        set.reset();
+        if (values.newPassword !== values.confirmPassword) {
+          setLocalError("The passwords don't match.");
+          return;
+        }
+        set.mutate(values);
+      }}
+    >
+      {field("newPassword", "New password", `At least ${PASSWORD_MIN_LENGTH} characters.`)}
+      {field("confirmPassword", "Confirm password")}
+      <button type="submit" disabled={set.isPending} className={primaryButton}>
+        {set.isPending && <Spinner />}
+        Set password
+      </button>
+      {(localError || set.error) && (
+        <p role="alert" className={errorText}>
+          {localError ?? getErrorMessage(set.error!)}
+        </p>
+      )}
+    </form>
+  );
+}
 
 function PasswordForm() {
   const utils = trpc.useUtils();
@@ -151,11 +213,13 @@ export function SecuritySettings() {
           <PasswordForm />
         </SettingsSection>
       ) : (
-        <SettingsSection legend="Sign-in method">
-          <p className="text-sm">
-            You sign in with <strong>{providers.join(" and ") || "a provider"}</strong>, so there&apos;s no
-            FamilyForest password to change.
-          </p>
+        <SettingsSection
+          legend="Set a password"
+          description={`Your account has no FamilyForest password yet. Set one to sign in with ${me.data.email} and a password${
+            providers.length > 0 ? ` as well as ${providers.join(" and ")}` : ""
+          }.`}
+        >
+          <SetPasswordForm />
         </SettingsSection>
       )}
       {me.data.hasPassword && providers.length > 0 && (
