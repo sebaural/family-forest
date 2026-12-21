@@ -54,6 +54,7 @@ export function KebabMenu({
       <button
         type="button"
         aria-label={label}
+        title={label}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}

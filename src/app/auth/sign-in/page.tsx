@@ -10,7 +10,7 @@ type SignInPageProps = {
 
 export default function SignInPage({ searchParams }: SignInPageProps) {
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-4">
+    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-4 dark:text-[rgb(142,162,203)]">
       <h1 className="text-2xl font-semibold">Sign in to FamilyForest</h1>
 
       {searchParams.registered && (

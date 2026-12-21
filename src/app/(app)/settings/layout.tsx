@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8 sm:flex-row">
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8 sm:flex-row dark:text-[rgb(142,162,203)]">
       <aside className="sm:w-48 sm:shrink-0">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h1 className="text-xl font-semibold">Settings</h1>

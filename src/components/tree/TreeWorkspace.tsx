@@ -113,7 +113,7 @@ function useSeedTreeCache(treeId: string, initialData: TreeInitialData | undefin
 }
 
 const toolButton =
-  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-gray-300 px-3 text-sm font-medium hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800";
+  "inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-gray-300 px-3 text-sm font-medium hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800";
 const segmentButton = (active: boolean) =>
   `inline-flex h-7 items-center gap-1.5 rounded px-2.5 text-sm font-medium ${
     active
@@ -211,12 +211,12 @@ export function TreeWorkspace({
       disabled={atLimit}
       title={limitTitle}
       onClick={() => setAdding(true)}
-      className={`${primaryButton} inline-flex h-9 items-center gap-1 !py-0`}
+      className={`${primaryButton} inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap !py-0`}
     >
       <span aria-hidden className="text-base leading-none">
         +
       </span>
-      Add Member
+      Add<span className="max-lg:sr-only"> Member</span>
     </button>
   );
 
@@ -242,11 +242,11 @@ export function TreeWorkspace({
     <div role="group" aria-label="View" className="flex shrink-0 items-center rounded-md bg-gray-100 p-0.5 dark:bg-gray-800">
       <button type="button" aria-pressed={isGraph} onClick={() => switchView("graph")} className={segmentButton(isGraph)} title="Graph">
         <GraphIcon />
-        <span className="max-md:sr-only">Graph</span>
+        <span className="max-lg:sr-only">Graph</span>
       </button>
       <button type="button" aria-pressed={!isGraph} onClick={() => switchView("list")} className={segmentButton(!isGraph)} title="List">
         <ListIcon />
-        <span className="max-md:sr-only">List</span>
+        <span className="max-lg:sr-only">List</span>
       </button>
     </div>
   );
@@ -291,7 +291,7 @@ export function TreeWorkspace({
       resultCount={matches.length}
       activeIndex={matchIndex}
       onStep={stepMatch}
-      className="min-w-0 flex-1 md:w-72 md:flex-none"
+      className="min-w-0 flex-1 md:w-36 md:flex-none lg:w-56 xl:w-72"
     />
   );
 
@@ -310,7 +310,7 @@ export function TreeWorkspace({
       <header className="shrink-0 space-y-2 border-b border-gray-200 px-4 py-2.5 dark:border-gray-800">
         {/* Phones: name, then search + view toggle + menu. Desktop: one toolbar row. */}
         <div className="flex items-center gap-3">
-          <div className="min-w-0 md:max-w-[16rem]">
+          <div className="min-w-0 md:max-w-[8rem] lg:max-w-[12rem] xl:max-w-[16rem]">
             <h1 className="truncate text-base font-semibold md:text-lg" title={name}>
               {name}
             </h1>
@@ -338,12 +338,12 @@ export function TreeWorkspace({
               buttonClassName={toolButton}
             >
               <ShareIcon />
-              Share
+              <span className="max-lg:sr-only">Share</span>
             </ShareMenuButton>
             {isOwner && (
-              <button type="button" onClick={() => setActivityOpen(true)} className={toolButton}>
+              <button type="button" onClick={() => setActivityOpen(true)} className={toolButton} title="Activity">
                 <ActivityIcon />
-                Activity
+                <span className="max-lg:sr-only">Activity</span>
               </button>
             )}
             {isGraph && <ExportMenu exportImage={exportImage} showPdf={canEdit} buttonClassName={toolButton} />}

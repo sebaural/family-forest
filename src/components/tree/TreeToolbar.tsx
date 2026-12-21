@@ -183,9 +183,10 @@ export function ViewOptionsMenu({
         aria-haspopup="dialog"
         onClick={() => setOpen((v) => !v)}
         className={buttonClassName}
+        title="View options"
       >
         <FilterIcon />
-        <span>View</span>
+        <span className="max-lg:sr-only">View</span>
         {active && <span aria-label="(filters on)" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
         <span aria-hidden className="text-xs opacity-70">
           ▾

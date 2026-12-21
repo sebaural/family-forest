@@ -7,7 +7,7 @@ export default function SignUpPage({
   searchParams: { callbackUrl?: string };
 }) {
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-4">
+    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-4 dark:text-[rgb(142,162,203)]">
       <h1 className="text-2xl font-semibold">Create your FamilyForest account</h1>
       <SignUpForm callbackUrl={searchParams.callbackUrl} />
       <p className="text-center text-sm">

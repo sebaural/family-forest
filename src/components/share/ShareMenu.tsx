@@ -239,6 +239,7 @@ export function ShareMenuButton({
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
         className={buttonClassName}
+        title="Share"
       >
         {children}
       </button>

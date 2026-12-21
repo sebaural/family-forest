@@ -83,8 +83,15 @@ export function ExportMenu({
         icon={
           <>
             <DownloadIcon />
-            <span>
-              {actions.busy ? "Exporting…" : showPdf ? "Export (PDF, SVG, JPEG)" : "Export (SVG, JPEG)"}
+            <span className="max-lg:sr-only">
+              {actions.busy ? (
+                "Exporting…"
+              ) : (
+                <>
+                  Export
+                  <span className="hidden xl:inline">{showPdf ? " (PDF, SVG, JPEG)" : " (SVG, JPEG)"}</span>
+                </>
+              )}
             </span>
             <span aria-hidden className="text-xs opacity-70">
               ▾
