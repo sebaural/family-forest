@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useFormState, useFormStatus } from "react-dom";
 import { signInWithCredentials, type SignInState } from "@/app/auth/sign-in/actions";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -32,16 +34,22 @@ export function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
           className="w-full rounded border border-gray-300 px-3 py-2 text-gray-900"
         />
       </label>
-      <label className="block space-y-1">
-        <span className="text-sm font-medium">Password</span>
-        <input
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          className="w-full rounded border border-gray-300 px-3 py-2 text-gray-900"
-        />
-      </label>
+      <div className="space-y-1">
+        <label className="block space-y-1">
+          <span className="text-sm font-medium">Password</span>
+          <PasswordInput
+            name="password"
+            autoComplete="current-password"
+            required
+            className="w-full rounded border border-gray-300 px-3 py-2 text-gray-900"
+          />
+        </label>
+        <p className="text-right text-sm">
+          <Link href="/auth/forgot-password" className="font-medium text-emerald-700 underline">
+            Forgot password?
+          </Link>
+        </p>
+      </div>
       {state.error && (
         <p role="alert" className="text-sm text-red-600">
           {state.error}

@@ -8,6 +8,7 @@ import AccountLockedEmail from "@/emails/AccountLockedEmail";
 import ApprovalRequestEmail from "@/emails/ApprovalRequestEmail";
 import DigestEmail, { type DigestTree } from "@/emails/DigestEmail";
 import InviteAcceptedEmail from "@/emails/InviteAcceptedEmail";
+import PasswordResetEmail from "@/emails/PasswordResetEmail";
 import WelcomeEmail from "@/emails/WelcomeEmail";
 import { env } from "@/env";
 import { INVITE_TTL_DAYS } from "@/lib/invite-token";
@@ -88,6 +89,24 @@ async function sendTemplate(input: {
     console.error(`Failed to send ${input.label} email`, error);
     return false;
   }
+}
+
+export function sendPasswordResetEmail(input: {
+  to: string;
+  name: string | null;
+  resetUrl: string;
+  ttlMinutes: number;
+}): Promise<boolean> {
+  return sendTemplate({
+    to: input.to,
+    subject: "Reset your FamilyForest password",
+    label: "password reset",
+    element: createElement(PasswordResetEmail, {
+      name: input.name,
+      resetUrl: input.resetUrl,
+      ttlMinutes: input.ttlMinutes,
+    }),
+  });
 }
 
 export function sendWelcomeEmail(input: { to: string; name: string | null }): Promise<boolean> {

@@ -8,9 +8,10 @@ import { errorText, inputClass, mutedText, primaryButton, secondaryButton } from
 import { getErrorMessage } from "@/lib/trpc-error";
 import { describeUserAgent } from "@/lib/user-agent";
 import { trpc } from "@/trpc/client";
+import { PasswordInput } from "@/components/ui/PasswordInput";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 
 const PROVIDER_NAMES: Record<string, string> = { google: "Google" };
-const PASSWORD_MIN_LENGTH = 12;
 
 /** Lets an account that only ever signed in with a provider choose its first password. */
 function SetPasswordForm() {
@@ -26,8 +27,7 @@ function SetPasswordForm() {
     <div className="space-y-1">
       <label className="block space-y-1">
         <span className="text-sm font-medium">{label}</span>
-        <input
-          type="password"
+        <PasswordInput
           required
           autoComplete="new-password"
           value={values[key]}
@@ -89,8 +89,7 @@ function PasswordForm() {
     <div className="space-y-1">
       <label className="block space-y-1">
         <span className="text-sm font-medium">{label}</span>
-        <input
-          type="password"
+        <PasswordInput
           required
           autoComplete={autoComplete}
           value={values[key]}

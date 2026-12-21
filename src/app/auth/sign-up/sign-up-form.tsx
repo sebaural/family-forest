@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { signUp, type SignUpResult } from "@/app/auth/sign-up/actions";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -55,9 +56,8 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string }) {
       </label>
       <label className="block space-y-1">
         <span className="text-sm font-medium">Password</span>
-        <input
+        <PasswordInput
           name="password"
-          type="password"
           autoComplete="new-password"
           minLength={8}
           required

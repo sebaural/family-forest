@@ -5,6 +5,7 @@ import { configuredOAuthProviders } from "@/lib/auth.config";
 import { db } from "@/lib/db";
 import { userPicture } from "@/lib/user-picture";
 import { ONBOARDING_COMPLETE } from "@/lib/onboarding";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 import { PHOTO_MAX_BYTES, PHOTO_TYPES, type PhotoContentType } from "@/lib/photo";
 import { getPlan, PLAN_LIMITS } from "@/lib/plan-limits";
 import { avatarPrefix, createPhotoUploadUrl, deletePhotoByUrl } from "@/lib/r2";
@@ -14,7 +15,6 @@ import { getAccountStatus } from "@/server/account-status";
 import { optimiseAvatar } from "@/server/photo-optimise";
 import { protectedProcedure, router } from "@/server/trpc";
 
-export const PASSWORD_MIN_LENGTH = 12;
 
 const profileSelect = {
   id: true,
