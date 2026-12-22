@@ -32,7 +32,7 @@ export default async function HomePage() {
         <TrustStrip />
         <FinalCta signedIn={signedIn} />
       </main>
-      <LandingFooter />
+      <LandingFooter signedIn={signedIn} />
     </>
   );
 }

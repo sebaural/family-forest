@@ -1,5 +1,6 @@
 import type { Route } from "next";
 import Link from "next/link";
+import { signOutAction } from "@/app/(app)/actions";
 import { AcceptInvitation } from "@/app/(public)/invite/[token]/accept-invitation";
 import { mutedText, primaryButton, secondaryButton } from "@/components/ui/styles";
 import { auth } from "@/lib/auth";
@@ -122,6 +123,12 @@ export default async function InvitePage({ params }: { params: { token: string }
           This invitation was sent to <strong>{invitation.email}</strong>, but you&apos;re signed in
           as <strong>{user?.email}</strong>. Sign out and sign in with the invited account.
         </p>
+        <form action={signOutAction}>
+          <input type="hidden" name="redirectTo" value={`/invite/${encodeURIComponent(token)}`} />
+          <button type="submit" className={secondaryButton}>
+            Sign out
+          </button>
+        </form>
       </Shell>
     );
   }

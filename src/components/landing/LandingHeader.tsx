@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { signOutAction } from "@/app/(app)/actions";
 import { SoonBadge, navLink } from "@/components/landing/LandingSections";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { primaryButton } from "@/components/ui/styles";
@@ -11,7 +12,7 @@ function NavLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-/** Landing page header. Signed-in visitors get "Your trees" in place of Sign in / Start free. */
+/** Landing page header. Signed-in visitors get Sign out / "Your trees" in place of Sign in / Start free. */
 export function LandingHeader({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="sticky top-0 z-20 border-b border-gray-200 bg-white/85 backdrop-blur dark:bg-[#0f1418]/85 dark:border-gray-800">
@@ -39,9 +40,19 @@ export function LandingHeader({ signedIn }: { signedIn: boolean }) {
         <div className="flex items-center gap-2 sm:gap-3">
           <ThemeToggle />
           {signedIn ? (
-            <Link href="/dashboard" className={`${primaryButton} whitespace-nowrap`}>
-              Your trees
-            </Link>
+            <>
+              <form action={signOutAction}>
+                <button type="submit" data-label="Sign out" className={`${navLink} inline-flex`}>
+                  Sign out
+                </button>
+              </form>
+              <Link
+                href="/dashboard"
+                className={`${primaryButton} whitespace-nowrap max-sm:px-2.5 max-sm:py-1.5 max-sm:text-xs`}
+              >
+                Your trees
+              </Link>
+            </>
           ) : (
             <>
               <Link href="/auth/sign-in" data-label="Sign in" className={`${navLink} hidden sm:inline-flex`}>

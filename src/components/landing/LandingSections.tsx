@@ -1,11 +1,12 @@
 import type { Route } from "next";
 import Link from "next/link";
+import { signOutAction } from "@/app/(app)/actions";
 import { HeroTreeAnimation } from "@/components/landing/HeroTreeAnimation";
 import { primaryButton, secondaryButton } from "@/components/ui/styles";
 
 /** Shared landing-page pieces: card surface, section heading and the "Coming soon" badge. */
 export const landingCard =
-  "rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900/60";
+  "rounded-[2px] border border-[rgb(102,156,91)] bg-white p-5 dark:border-[rgba(107,131,182,0.6)] dark:bg-gray-900/60";
 
 export function SoonBadge({ long = false }: { long?: boolean }) {
   return (
@@ -161,7 +162,7 @@ export function Features() {
 function MiniCard({ initials, name }: { initials: string; name: string }) {
   return (
     <span
-      className="flex flex-col items-center rounded-md border bg-[var(--card)] px-2 py-1.5 text-[10px] shadow-sm"
+      className="flex flex-col items-center rounded-lg border bg-[var(--card)] px-2 py-1.5 text-[10px] shadow-sm"
       style={{ borderColor: "var(--member-card-border)" }}
     >
       <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-700 text-[9px] font-semibold text-white">
@@ -197,7 +198,7 @@ const STEPS = [
         {["Copy join link", "Invite by email"].map((label, i) => (
           <span
             key={label}
-            className="flex items-center gap-2 rounded-full border border-gray-200 bg-[var(--card)] px-3 py-1.5 text-[10px] dark:border-gray-700"
+            className="flex items-center gap-2 rounded-lg border border-gray-200 bg-[var(--card)] px-3 py-1.5 text-[10px] dark:border-gray-700"
           >
             <span className={`h-4 w-4 rounded-full ${i ? "bg-sky-500" : "bg-emerald-500"}`} />
             {label}
@@ -214,7 +215,7 @@ const STEPS = [
         {["SVG", "JPEG", "PDF"].map((format) => (
           <span
             key={format}
-            className="flex h-14 w-11 items-end justify-center rounded border border-gray-300 bg-[var(--card)] pb-1 text-[10px] font-medium dark:border-gray-600"
+            className="flex h-14 w-11 items-end justify-center rounded-lg border border-gray-300 bg-[var(--card)] pb-1 text-[10px] font-medium dark:border-gray-600"
           >
             {format}
           </span>
@@ -235,7 +236,7 @@ export function Steps() {
         <ol className="grid gap-5 md:grid-cols-3">
           {STEPS.map((step, i) => (
             <li key={step.title} className={`${landingCard} flex flex-col`}>
-              <div className="flex h-32 items-center justify-center rounded-lg border border-dashed border-gray-200 dark:border-gray-800">
+              <div className="flex h-32 items-center justify-center rounded-[2px] border border-dashed border-[rgb(122,130,140)]">
                 {step.art}
               </div>
               <h3 className="mt-4 font-semibold">
@@ -315,7 +316,7 @@ function FooterLink({ href, label }: { href: Route | `#${string}`; label: string
   );
 }
 
-export function LandingFooter() {
+export function LandingFooter({ signedIn }: { signedIn: boolean }) {
   return (
     <footer className="border-t border-gray-200 dark:border-gray-800">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-4 md:py-8 text-sm sm:grid-cols-[2fr_1fr_1fr]">
@@ -346,12 +347,24 @@ export function LandingFooter() {
         <nav aria-label="Account">
           <p className="font-medium">Account</p>
           <ul className="mt-3 space-y-2">
-            <li>
-              <FooterLink href="/auth/sign-in" label="Sign in" />
-            </li>
-            <li>
-              <FooterLink href="/auth/sign-up" label="Sign up" />
-            </li>
+            {signedIn ? (
+              <li>
+                <form action={signOutAction}>
+                  <button type="submit" data-label="Sign out" className={`${navLink} inline-flex`}>
+                    Sign out
+                  </button>
+                </form>
+              </li>
+            ) : (
+              <>
+                <li>
+                  <FooterLink href="/auth/sign-in" label="Sign in" />
+                </li>
+                <li>
+                  <FooterLink href="/auth/sign-up" label="Sign up" />
+                </li>
+              </>
+            )}
           </ul>
         </nav>
       </div>

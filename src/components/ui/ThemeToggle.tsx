@@ -41,14 +41,42 @@ function MoonIcon() {
 const pill =
   "flex h-7 w-7 items-center justify-center rounded-full text-gray-500 transition-colors hover:text-gray-900 aria-pressed:bg-white aria-pressed:text-gray-900 aria-pressed:shadow-sm dark:text-gray-400 dark:hover:text-gray-100 dark:aria-pressed:bg-gray-700 dark:aria-pressed:text-gray-100";
 
-/** Sun/moon switch for the header. Picking one saves an explicit choice; Settings offers "System". */
+/**
+ * Sun/moon switch for the header. Picking one saves an explicit choice; Settings offers "System".
+ * Phones get one button that flips the theme; wider screens get the two-pill switch.
+ */
 export function ThemeToggle() {
   const { resolved, setChoice } = useTheme();
+  const next = resolved === "dark" ? "light" : "dark";
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={`Switch to ${next} theme`}
+        title={`Switch to ${next} theme`}
+        onClick={() => setChoice(next)}
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-gray-100 text-gray-700 hover:text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:text-gray-100 sm:hidden"
+      >
+        {/* Shows the theme you'd switch to. */}
+        {next === "dark" ? <MoonIcon /> : <SunIcon />}
+      </button>
+      <ThemePills resolved={resolved} setChoice={setChoice} />
+    </>
+  );
+}
+
+function ThemePills({
+  resolved,
+  setChoice,
+}: {
+  resolved: ReturnType<typeof useTheme>["resolved"];
+  setChoice: ReturnType<typeof useTheme>["setChoice"];
+}) {
   return (
     <div
       role="group"
       aria-label="Colour theme"
-      className="flex shrink-0 items-center gap-0.5 rounded-full border border-gray-200 bg-gray-100 p-0.5 dark:border-gray-700 dark:bg-gray-800"
+      className="hidden shrink-0 items-center gap-0.5 rounded-full border border-gray-200 bg-gray-100 p-0.5 dark:border-gray-700 dark:bg-gray-800 sm:flex"
     >
       <button
         type="button"

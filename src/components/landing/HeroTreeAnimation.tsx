@@ -22,7 +22,7 @@ function Node({
 }) {
   return (
     <div
-      className={`absolute flex w-[22%] -translate-x-1/2 flex-col items-center rounded-md border bg-[var(--card)] px-1 py-1.5 text-center shadow-sm ${className}`}
+      className={`absolute flex w-[22%] -translate-x-1/2 flex-col items-center rounded-[2px] border bg-[var(--card)] px-1 py-1.5 text-center shadow-sm ${className}`}
       style={{ left: `${x}%`, top: `${y}%`, borderColor: "var(--member-card-border)" }}
     >
       <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-700 text-[9px] font-semibold text-white">
@@ -39,7 +39,7 @@ export function HeroTreeAnimation() {
     <figure className="relative">
       <div
         aria-hidden="true"
-        className="ff-hero relative overflow-hidden rounded-xl border border-gray-200 bg-[var(--canvas)] shadow-xl dark:border-gray-800 dark:shadow-emerald-950/40"
+        className="ff-hero relative overflow-hidden rounded-[2px] border border-[rgb(76,88,106)] bg-[var(--canvas)] shadow-xl dark:shadow-emerald-950/40"
       >
         {/* Title bar and toolbar */}
         <div className="flex items-center justify-between border-b border-gray-200 bg-[var(--background)] px-3 py-2 dark:border-gray-800">
@@ -93,7 +93,7 @@ export function HeroTreeAnimation() {
           />
 
           {/* Add-member form */}
-          <div className="ff-hero-form absolute right-3 top-3 w-[46%] rounded-md border border-gray-200 bg-[var(--card)] p-2 shadow-lg dark:border-gray-700">
+          <div className="ff-hero-form absolute right-3 top-3 w-[46%] rounded-[2px] border border-gray-200 bg-[var(--card)] p-2 shadow-lg dark:border-gray-700">
             <p className="text-[10px] font-semibold">Add member</p>
             <p className="mt-1 text-[8px] text-[var(--muted)]">Name</p>
             <div className="mt-0.5 rounded border border-gray-300 px-1.5 py-1 text-[10px] dark:border-gray-600">
