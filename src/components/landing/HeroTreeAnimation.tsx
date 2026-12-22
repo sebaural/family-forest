@@ -1,3 +1,5 @@
+import { Logo } from "@/components/ui/Logo";
+
 /**
  * The hero's looping "Add member" animation: a mock app window with a small tree.
  * Pure CSS (keyframes ff-hero-* in globals.css), so it is a server component.
@@ -43,7 +45,7 @@ export function HeroTreeAnimation() {
       >
         {/* Title bar and toolbar */}
         <div className="flex items-center justify-between border-b border-gray-200 bg-[var(--background)] px-3 py-2 dark:border-gray-800">
-          <span className="text-xs font-semibold">🌳 FamilyForest</span>
+          <Logo size="sm" />
           <span className="ff-hero-add-btn rounded bg-emerald-700 px-2 py-1 text-[10px] font-medium text-white">
             + Add member
           </span>

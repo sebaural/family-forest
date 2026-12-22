@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountStatusBanner } from "@/components/account/AccountStatusBanner";
+import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { UserMenu } from "@/components/user/UserMenu";
 import { auth } from "@/lib/auth";
@@ -19,8 +20,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-gray-200 px-4 dark:border-gray-800">
-        <Link href="/dashboard" className="font-semibold">
-          FamilyForest
+        <Link href="/dashboard" className="shrink-0">
+          <Logo />
         </Link>
         <div className="flex min-w-0 items-center gap-3">
           <ThemeToggle />

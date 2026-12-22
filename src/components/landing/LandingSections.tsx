@@ -2,6 +2,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { signOutAction } from "@/app/(app)/actions";
 import { HeroTreeAnimation } from "@/components/landing/HeroTreeAnimation";
+import { Logo } from "@/components/ui/Logo";
 import { primaryButton, secondaryButton } from "@/components/ui/styles";
 
 /** Shared landing-page pieces: card surface, section heading and the "Coming soon" badge. */
@@ -317,7 +318,7 @@ export function LandingFooter({ signedIn }: { signedIn: boolean }) {
     <footer className="border-t border-gray-200 dark:border-gray-800">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-4 md:py-8 text-sm sm:grid-cols-[2fr_1fr_1fr]">
         <div>
-          <p className="font-semibold">🌳 FamilyForest</p>
+          <Logo />
           <p className="mt-2 text-gray-500">© 2026 FamilyForest. All rights reserved.</p>
         </div>
         <nav aria-label="Product">

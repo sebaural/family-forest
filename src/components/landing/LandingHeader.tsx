@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { signOutAction } from "@/app/(app)/actions";
 import { SoonBadge, navLink } from "@/components/landing/LandingSections";
+import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { primaryButton } from "@/components/ui/styles";
 
@@ -16,9 +17,9 @@ function NavLink({ href, label }: { href: string; label: string }) {
 export function LandingHeader({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="sticky top-0 z-20 border-b border-gray-200 bg-white/85 backdrop-blur dark:bg-[#0f1418]/85 dark:border-gray-800">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-        <Link href="/" className="whitespace-nowrap font-semibold">
-          🌳 FamilyForest
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 max-sm:gap-1.5">
+        <Link href="/" className="shrink-0">
+          <Logo />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
           <NavLink href="#features" label="Features" />
