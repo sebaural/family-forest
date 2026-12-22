@@ -64,10 +64,6 @@ function IconBox({ children }: { children: React.ReactNode }) {
 export function Hero({ signedIn }: { signedIn: boolean }) {
   return (
     <section className="relative overflow-hidden border-b border-gray-200 dark:border-gray-800">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-0 top-0 h-[36rem] w-[36rem] translate-x-1/4 rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.12),transparent)] dark:bg-[radial-gradient(closest-side,rgba(16,185,129,0.22),transparent)]"
-      />
       <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-4 py-4 md:grid-cols-2 md:gap-12 md:py-8">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
