@@ -132,7 +132,7 @@ export function Features() {
           <h3 className="mt-4 font-semibold">Private family collaboration</h3>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
             Invite relatives by email or with a join link. Owner, Editor and Viewer roles, owner approval for
-            new people, and an activity log of every change.
+            new people, and an activity log where the Owner can see every change.
           </p>
         </article>
         <article className={landingCard}>
@@ -146,7 +146,7 @@ export function Features() {
           <h3 className="mt-4 font-semibold">Print-ready wall art &amp; keepsakes</h3>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
             A print shop for framed tree posters and keepsake gifts is on its way. Today you can already
-            export your tree as SVG or JPEG, and as PDF on Pro.
+            export your tree as SVG or JPEG, with PDF coming soon.
           </p>
         </article>
       </div>
@@ -206,7 +206,7 @@ const STEPS = [
   },
   {
     title: "Export & frame",
-    text: "Download your tree as SVG or JPEG (PDF on Pro), ready for reunions, framing and gifts.",
+    text: "Download your tree as SVG or JPEG (PDF coming soon), ready for reunions, framing and gifts.",
     art: (
       <div className="flex items-end gap-2">
         {["SVG", "JPEG", "PDF"].map((format) => (
@@ -299,10 +299,10 @@ export function FinalCta({ signedIn }: { signedIn: boolean }) {
 export const navLink =
   "flex-col text-sm text-gray-600 transition-colors hover:font-semibold hover:text-emerald-800 after:invisible after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-label)] dark:text-gray-400 dark:hover:font-normal dark:hover:text-gray-100";
 
-/** In-page anchors stay plain <a>; app pages go through Link (typed routes). */
-function FooterLink({ href, label }: { href: Route | `#${string}`; label: string }) {
+/** Landing-page sections (/#…) stay plain <a>; app pages go through Link (typed routes). */
+function FooterLink({ href, label }: { href: Route | `/#${string}`; label: string }) {
   const className = `${navLink} inline-flex`;
-  return href.startsWith("#") ? (
+  return href.startsWith("/#") ? (
     <a href={href} data-label={label} className={className}>
       {label}
     </a>
@@ -316,8 +316,8 @@ function FooterLink({ href, label }: { href: Route | `#${string}`; label: string
 export function LandingFooter({ signedIn }: { signedIn: boolean }) {
   return (
     <footer className="border-t border-gray-200 dark:border-gray-800">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-4 md:py-8 text-sm sm:grid-cols-[2fr_1fr_1fr]">
-        <div>
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-4 md:py-8 text-sm grid-cols-2 sm:grid-cols-[2fr_1fr_1fr_1fr]">
+        <div className="max-sm:col-span-2">
           <Logo />
           <p className="mt-2 text-gray-500">© 2026 FamilyForest. All rights reserved.</p>
         </div>
@@ -325,13 +325,27 @@ export function LandingFooter({ signedIn }: { signedIn: boolean }) {
           <p className="font-medium">Product</p>
           <ul className="mt-3 space-y-2">
             <li>
-              <FooterLink href="#features" label="Features" />
+              <FooterLink href="/#features" label="Features" />
             </li>
             <li>
-              <FooterLink href="#how-it-works" label="How it works" />
+              <FooterLink href="/#how-it-works" label="How it works" />
             </li>
             <li>
-              <FooterLink href="#pricing" label="Pricing" />
+              <FooterLink href="/#pricing" label="Pricing" />
+            </li>
+          </ul>
+        </nav>
+        <nav aria-label="Privacy and support">
+          <p className="font-medium">Privacy &amp; support</p>
+          <ul className="mt-3 space-y-2">
+            <li>
+              <FooterLink href="/privacy" label="Privacy Policy" />
+            </li>
+            <li>
+              <FooterLink href="/data" label="Export or delete data" />
+            </li>
+            <li>
+              <FooterLink href="/contact" label="Contact" />
             </li>
           </ul>
         </nav>

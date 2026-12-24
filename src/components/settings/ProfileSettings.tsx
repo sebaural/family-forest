@@ -197,7 +197,10 @@ export function ProfileSettings() {
   if (!me.data) return me.error ? <p className={errorText}>{getErrorMessage(me.error)}</p> : <SettingsLoading />;
   return (
     <div className="space-y-6">
-      <SettingsSection legend="Profile photo" description="Shown in the header and next to your changes in activity.">
+      <SettingsSection
+        legend="Profile photo"
+        description="Shown in the header and next to your changes in the activity log, which the tree's Owner can see."
+      >
         <AvatarField me={me.data} />
       </SettingsSection>
       <SettingsSection legend="Profile">

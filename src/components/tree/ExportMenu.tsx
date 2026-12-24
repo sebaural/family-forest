@@ -8,20 +8,16 @@ import { KebabMenu } from "@/components/ui/KebabMenu";
 import { primaryButton, secondaryButton } from "@/components/ui/styles";
 import { trpc } from "@/trpc/client";
 
-/** Opens the PDF upsell (Free) or "coming soon" (paid) dialog. */
+/** Says PDF export is coming soon; on Free, also that it will be part of Pro. */
 export function PdfExportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const plan = trpc.users.plan.useQuery(undefined, { enabled: open });
   const isFree = (plan.data?.plan ?? "FREE") === "FREE";
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title={isFree ? "PDF export is a Pro feature" : "PDF export is coming soon"}
-    >
+    <Dialog open={open} onClose={onClose} title="PDF export is coming soon">
       <div className="space-y-4">
         <p className="text-sm">
           {isFree
-            ? "Upgrade to Pro to download your family tree as a print-ready PDF. SVG and JPEG export stay free."
+            ? "Print-ready PDF export will be part of the Pro plan, which is coming soon too. For now, you can export your tree as SVG or JPEG for free."
             : "PDF export arrives with the next release. Use SVG or JPEG export for now."}
         </p>
         <div className="flex flex-wrap gap-2">

@@ -22,9 +22,9 @@ export function LandingHeader({ signedIn }: { signedIn: boolean }) {
           <Logo />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
-          <NavLink href="#features" label="Features" />
-          <NavLink href="#how-it-works" label="How it works" />
-          <NavLink href="#pricing" label="Pricing" />
+          <NavLink href="/#features" label="Features" />
+          <NavLink href="/#how-it-works" label="How it works" />
+          <NavLink href="/#pricing" label="Pricing" />
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
           <ThemeToggle />

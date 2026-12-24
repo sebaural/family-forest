@@ -29,6 +29,8 @@ export const env = createEnv({
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.url(),
+    // Shown on the public Contact, Privacy and Data pages, which say it is missing while unset.
+    NEXT_PUBLIC_SUPPORT_EMAIL: z.email().optional(),
   },
   runtimeEnv: {
     DATABASE_URL: process.env.DATABASE_URL,
@@ -48,6 +50,7 @@ export const env = createEnv({
     SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY,
     SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_SUPPORT_EMAIL: process.env.NEXT_PUBLIC_SUPPORT_EMAIL,
   },
   // Escape hatch for builds without real secrets (set SKIP_ENV_VALIDATION=1).
   // `next lint` loads next.config.mjs too, but never needs the real env.
