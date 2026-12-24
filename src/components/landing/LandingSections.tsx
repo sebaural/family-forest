@@ -177,9 +177,9 @@ const STEPS = [
     art: (
       <div className="flex flex-col items-center gap-2">
         <div className="flex items-center gap-2">
-          <MiniCard initials="CP" name="Grandpa" />
+          <MiniCard initials="TM" name="Grandpa" />
           <span className="text-[var(--line-spouse)]">⚭</span>
-          <MiniCard initials="CN" name="Grandma" />
+          <MiniCard initials="RG" name="Grandma" />
         </div>
         <span className="rounded bg-emerald-700 px-2 py-0.5 text-[10px] font-medium text-white">
           + Add member
@@ -230,14 +230,14 @@ export function Steps() {
     >
       <div className="mx-auto max-w-6xl px-4 py-4 md:py-8">
         <SectionHeading title="Three simple steps to preserve your roots" />
-        <ol className="grid gap-5 md:grid-cols-3">
+        <ol className="grid gap-5 md:grid-cols-3 md:gap-8">
           {STEPS.map((step, i) => (
             <li key={step.title} className={`${landingCard} flex flex-col`}>
               <div className="flex h-32 items-center justify-center rounded-[2px] border border-dashed border-[rgb(122,130,140)]">
                 {step.art}
               </div>
               <h3 className="mt-4 font-semibold">
-                <span className="mr-2 text-emerald-600 dark:text-emerald-400">{i + 1}.</span>
+                <span className="mr-1 text-emerald-600 dark:text-emerald-400">{i + 1}.</span>{" "}
                 {step.title}
               </h3>
               <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">{step.text}</p>
@@ -286,7 +286,7 @@ export function FinalCta({ signedIn }: { signedIn: boolean }) {
           href={signedIn ? "/dashboard" : "/auth/sign-up"}
           className={`${primaryButton} mt-6 px-6 py-2.5 text-base`}
         >
-          {signedIn ? "Go to your trees" : "Create your tree now"}
+          {signedIn ? "Go to your trees" : "Build your free tree"}
         </Link>
       </div>
     </section>

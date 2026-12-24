@@ -81,13 +81,13 @@ export function HeroTreeAnimation() {
             <path d="M50 36 C50 50 28 46 28 62" stroke="var(--line-parent)" strokeWidth="0.6" />
           </svg>
 
-          <Node initials="CP" name="Carlos Pereira" years="1920 – 1990" x={27} y={6} />
-          <Node initials="CN" name="Conchita Nunes" years="1924 – 2001" x={73} y={6} />
-          <Node initials="GP" name="Gallina Pereira" years="1950 –" x={50} y={39} />
-          <Node initials="LS" name="Leonidas Pereira" years="1978 –" x={28} y={72} />
+          <Node initials="TM" name="Thomas Miller" years="1920 – 1990" x={27} y={6} />
+          <Node initials="RG" name="Rosa Garcia" years="1924 – 2001" x={73} y={6} />
+          <Node initials="AM" name="Anna Miller" years="1950 –" x={50} y={39} />
+          <Node initials="DM" name="Daniel Miller" years="1978 –" x={28} y={72} />
           <Node
-            initials="MP"
-            name="Maria Pereira"
+            initials="SM"
+            name="Sofia Miller"
             years="1982 –"
             x={72}
             y={72}
@@ -100,10 +100,10 @@ export function HeroTreeAnimation() {
             <p className="mt-1 text-[8px] text-[var(--muted)]">Name</p>
             <div className="mt-0.5 rounded border border-gray-300 px-1.5 py-1 text-[10px] dark:border-gray-600">
               <span className="ff-hero-typing inline-block overflow-hidden whitespace-nowrap align-bottom">
-                Maria Pereira
+                Sofia Miller
               </span>
             </div>
-            <p className="mt-1 text-[8px] text-[var(--muted)]">Child of Gallina Pereira</p>
+            <p className="mt-1 text-[8px] text-[var(--muted)]">Child of Anna Miller</p>
             <span className="mt-1.5 inline-block rounded bg-emerald-700 px-1.5 py-0.5 text-[8px] font-medium text-white">
               Save
             </span>
