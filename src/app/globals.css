@@ -129,7 +129,7 @@ dialog.ff-drawer[open] {
 .ff-hero-cursor {
   opacity: 0;
 }
-.ff-hero-line {
+.ff-hero-child-line {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
 }
@@ -141,56 +141,94 @@ dialog.ff-drawer[open] {
     scroll-behavior: smooth;
   }
   .ff-hero-add-btn,
-  .ff-hero-form,
-  .ff-hero-typing,
   .ff-hero-cursor,
-  .ff-hero-line,
-  .ff-hero-new {
-    animation-duration: 9s;
+  .ff-hero-form-spouse,
+  .ff-hero-typing-spouse,
+  .ff-hero-spouse-line,
+  .ff-hero-spouse,
+  .ff-hero-form-child,
+  .ff-hero-typing-child,
+  .ff-hero-child-line,
+  .ff-hero-child {
+    animation-duration: 16s;
     animation-iteration-count: infinite;
     animation-timing-function: ease-in-out;
   }
   .ff-hero-add-btn { animation-name: ff-hero-add-btn; }
-  .ff-hero-form { animation-name: ff-hero-form; }
-  .ff-hero-typing { animation-name: ff-hero-typing; }
   .ff-hero-cursor { animation-name: ff-hero-cursor; }
-  .ff-hero-line { animation-name: ff-hero-line; }
-  .ff-hero-new { animation-name: ff-hero-new; }
+  .ff-hero-form-spouse { animation-name: ff-hero-form-spouse; }
+  .ff-hero-typing-spouse { animation-name: ff-hero-typing-spouse; }
+  .ff-hero-spouse-line { animation-name: ff-hero-spouse-line; }
+  .ff-hero-spouse { animation-name: ff-hero-spouse; }
+  .ff-hero-form-child { animation-name: ff-hero-form-child; }
+  .ff-hero-typing-child { animation-name: ff-hero-typing-child; }
+  .ff-hero-child-line { animation-name: ff-hero-child-line; }
+  .ff-hero-child { animation-name: ff-hero-child; }
 }
+/* One loop: add the spouse (0-45%), add the child (45-86%), hold, fade the new cards out. */
 @keyframes ff-hero-cursor {
   0% { opacity: 0; left: 38%; top: 62%; scale: 1; }
-  5% { opacity: 1; left: 38%; top: 62%; }
-  18% { left: calc(100% - 56px); top: -23px; scale: 1; }
-  21% { left: calc(100% - 56px); top: -23px; scale: 0.75; }
-  24% { left: calc(100% - 56px); top: -23px; scale: 1; }
-  32%, 48% { left: calc(54% + 40px); top: 52px; }
-  55% { left: calc(54% + 14px); top: 90px; scale: 1; }
-  58% { left: calc(54% + 14px); top: 90px; scale: 0.75; }
-  61% { left: calc(54% + 14px); top: 90px; scale: 1; opacity: 1; }
-  66%, 100% { left: calc(54% + 14px); top: 90px; opacity: 0; }
+  3% { opacity: 1; left: 38%; top: 62%; }
+  10% { left: calc(100% - 56px); top: -23px; scale: 1; }
+  12% { left: calc(100% - 56px); top: -23px; scale: 0.75; }
+  14% { left: calc(100% - 56px); top: -23px; scale: 1; }
+  18%, 27% { left: calc(54% + 40px); top: 52px; }
+  31% { left: calc(54% + 6px); top: 104px; scale: 1; }
+  33% { left: calc(54% + 6px); top: 104px; scale: 0.75; }
+  35%, 45% { left: calc(54% + 6px); top: 104px; scale: 1; }
+  49% { left: calc(100% - 56px); top: -23px; scale: 1; }
+  51% { left: calc(100% - 56px); top: -23px; scale: 0.75; }
+  53% { left: calc(100% - 56px); top: -23px; scale: 1; }
+  57%, 66% { left: calc(54% + 40px); top: 52px; }
+  71% { left: calc(54% + 6px); top: 104px; scale: 1; }
+  73% { left: calc(54% + 6px); top: 104px; scale: 0.75; }
+  75% { left: calc(54% + 6px); top: 104px; scale: 1; opacity: 1; }
+  78%, 100% { left: calc(54% + 6px); top: 104px; opacity: 0; }
 }
 @keyframes ff-hero-add-btn {
-  0%, 19% { scale: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-  21% { scale: 0.92; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.4); }
-  26%, 100% { scale: 1; box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  0%, 11% { scale: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  12% { scale: 0.92; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.4); }
+  15% { scale: 1; box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  16%, 50% { scale: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  51% { scale: 0.92; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.4); }
+  54%, 100% { scale: 1; box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
 }
-@keyframes ff-hero-form {
-  0%, 23% { opacity: 0; translate: 0 -6px; }
-  27%, 59% { opacity: 1; translate: 0 0; }
-  64%, 100% { opacity: 0; translate: 0 -6px; }
+@keyframes ff-hero-form-spouse {
+  0%, 14% { opacity: 0; translate: 0 -6px; }
+  16%, 34% { opacity: 1; translate: 0 0; }
+  37%, 100% { opacity: 0; translate: 0 -6px; }
 }
-@keyframes ff-hero-typing {
-  0%, 29% { max-width: 0; animation-timing-function: steps(13, end); }
-  47%, 100% { max-width: 7rem; }
+@keyframes ff-hero-form-child {
+  0%, 53% { opacity: 0; translate: 0 -6px; }
+  55%, 74% { opacity: 1; translate: 0 0; }
+  77%, 100% { opacity: 0; translate: 0 -6px; }
 }
-@keyframes ff-hero-line {
-  0%, 62% { stroke-dashoffset: 1; opacity: 1; }
-  74%, 94% { stroke-dashoffset: 0; opacity: 1; }
+@keyframes ff-hero-typing-spouse {
+  0%, 17% { max-width: 0; animation-timing-function: steps(13, end); }
+  26%, 100% { max-width: 7rem; }
+}
+@keyframes ff-hero-typing-child {
+  0%, 56% { max-width: 0; animation-timing-function: steps(13, end); }
+  65%, 100% { max-width: 7rem; }
+}
+@keyframes ff-hero-spouse-line {
+  0%, 37% { opacity: 0; }
+  41%, 95% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes ff-hero-child-line {
+  0%, 77% { stroke-dashoffset: 1; opacity: 1; }
+  82%, 95% { stroke-dashoffset: 0; opacity: 1; }
   100% { stroke-dashoffset: 0; opacity: 0; }
 }
-@keyframes ff-hero-new {
-  0%, 68% { opacity: 0; scale: 0.8; }
-  78%, 94% { opacity: 1; scale: 1; }
+@keyframes ff-hero-spouse {
+  0%, 40% { opacity: 0; scale: 0.8; }
+  45%, 95% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 1; }
+}
+@keyframes ff-hero-child {
+  0%, 81% { opacity: 0; scale: 0.8; }
+  86%, 95% { opacity: 1; scale: 1; }
   100% { opacity: 0; scale: 1; }
 }
 

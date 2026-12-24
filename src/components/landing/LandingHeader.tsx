@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { signOutAction } from "@/app/(app)/actions";
-import { SoonBadge, navLink } from "@/components/landing/LandingSections";
+import { navLink } from "@/components/landing/LandingSections";
 import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { primaryButton } from "@/components/ui/styles";
@@ -25,18 +25,6 @@ export function LandingHeader({ signedIn }: { signedIn: boolean }) {
           <NavLink href="#features" label="Features" />
           <NavLink href="#how-it-works" label="How it works" />
           <NavLink href="#pricing" label="Pricing" />
-          <span
-            aria-disabled="true"
-            className="flex items-center gap-1.5 text-sm text-gray-400 dark:text-gray-500"
-          >
-            Interactive demo <SoonBadge />
-          </span>
-          <span
-            aria-disabled="true"
-            className="flex items-center gap-1.5 text-sm text-gray-400 dark:text-gray-500"
-          >
-            Print shop <SoonBadge />
-          </span>
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
           <ThemeToggle />
