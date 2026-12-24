@@ -28,7 +28,7 @@ function ComingSoonPrice() {
   return (
     <p className="flex items-center gap-2">
       <span className="text-3xl font-bold tracking-tight">—</span>
-      <SoonBadge long />
+      <SoonBadge />
     </p>
   );
 }

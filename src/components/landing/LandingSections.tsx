@@ -9,10 +9,10 @@ import { primaryButton, secondaryButton } from "@/components/ui/styles";
 export const landingCard =
   "rounded-[2px] border border-[rgb(102,156,91)] bg-white p-5 dark:border-[rgba(107,131,182,0.6)] dark:bg-gray-900/60";
 
-export function SoonBadge({ long = false }: { long?: boolean }) {
+export function SoonBadge() {
   return (
     <span className="rounded-full border border-amber-300 bg-amber-50 px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300">
-      {long ? "Coming soon" : "Soon"}
+      Coming soon
     </span>
   );
 }
@@ -87,7 +87,7 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
               )}
             </Link>
             <button type="button" disabled className={`${secondaryButton} px-6 py-3.5 text-base`}>
-              Try live demo ⚡ <SoonBadge long />
+              Try live demo ⚡ <SoonBadge />
             </button>
           </div>
           <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600 dark:text-gray-400">
@@ -141,7 +141,7 @@ export function Features() {
               <rect x="5" y="3" width="14" height="18" rx="1.5" />
               <path d="M8 15l2.5-3 2 2 1.5-2 2 3M9 8h.01" />
             </IconBox>
-            <SoonBadge long />
+            <SoonBadge />
           </div>
           <h3 className="mt-4 font-semibold">Print-ready wall art &amp; keepsakes</h3>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
@@ -332,12 +332,6 @@ export function LandingFooter({ signedIn }: { signedIn: boolean }) {
             </li>
             <li>
               <FooterLink href="#pricing" label="Pricing" />
-            </li>
-            <li className="flex items-center gap-1.5 text-gray-400 dark:text-gray-500">
-              Interactive demo <SoonBadge />
-            </li>
-            <li className="flex items-center gap-1.5 text-gray-400 dark:text-gray-500">
-              Print shop <SoonBadge />
             </li>
           </ul>
         </nav>

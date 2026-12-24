@@ -150,7 +150,7 @@ dialog.ff-drawer[open] {
   .ff-hero-typing-child,
   .ff-hero-child-line,
   .ff-hero-child {
-    animation-duration: 16s;
+    animation-duration: 9.4s;
     animation-iteration-count: infinite;
     animation-timing-function: ease-in-out;
   }
@@ -165,70 +165,70 @@ dialog.ff-drawer[open] {
   .ff-hero-child-line { animation-name: ff-hero-child-line; }
   .ff-hero-child { animation-name: ff-hero-child; }
 }
-/* One loop: add the spouse (0-45%), add the child (45-86%), hold, fade the new cards out. */
+/* One 9.4s loop: add the spouse (to 43%), add the child (to 82%), hold 1.2s, fade the new cards out. */
 @keyframes ff-hero-cursor {
   0% { opacity: 0; left: 38%; top: 62%; scale: 1; }
-  3% { opacity: 1; left: 38%; top: 62%; }
-  10% { left: calc(100% - 56px); top: -23px; scale: 1; }
-  12% { left: calc(100% - 56px); top: -23px; scale: 0.75; }
-  14% { left: calc(100% - 56px); top: -23px; scale: 1; }
-  18%, 27% { left: calc(54% + 40px); top: 52px; }
-  31% { left: calc(54% + 6px); top: 104px; scale: 1; }
-  33% { left: calc(54% + 6px); top: 104px; scale: 0.75; }
-  35%, 45% { left: calc(54% + 6px); top: 104px; scale: 1; }
-  49% { left: calc(100% - 56px); top: -23px; scale: 1; }
-  51% { left: calc(100% - 56px); top: -23px; scale: 0.75; }
-  53% { left: calc(100% - 56px); top: -23px; scale: 1; }
-  57%, 66% { left: calc(54% + 40px); top: 52px; }
-  71% { left: calc(54% + 6px); top: 104px; scale: 1; }
-  73% { left: calc(54% + 6px); top: 104px; scale: 0.75; }
-  75% { left: calc(54% + 6px); top: 104px; scale: 1; opacity: 1; }
-  78%, 100% { left: calc(54% + 6px); top: 104px; opacity: 0; }
+  2.87% { opacity: 1; left: 38%; top: 62%; }
+  9.57% { left: calc(100% - 56px); top: -23px; scale: 1; }
+  11.49% { left: calc(100% - 56px); top: -23px; scale: 0.75; }
+  13.4% { left: calc(100% - 56px); top: -23px; scale: 1; }
+  17.23%, 25.85% { left: calc(54% + 40px); top: 52px; }
+  29.68% { left: calc(54% + 6px); top: 104px; scale: 1; }
+  31.6% { left: calc(54% + 6px); top: 104px; scale: 0.75; }
+  33.51%, 43.09% { left: calc(54% + 6px); top: 104px; scale: 1; }
+  46.91% { left: calc(100% - 56px); top: -23px; scale: 1; }
+  48.83% { left: calc(100% - 56px); top: -23px; scale: 0.75; }
+  50.74% { left: calc(100% - 56px); top: -23px; scale: 1; }
+  54.57%, 63.19% { left: calc(54% + 40px); top: 52px; }
+  67.98% { left: calc(54% + 6px); top: 104px; scale: 1; }
+  69.89% { left: calc(54% + 6px); top: 104px; scale: 0.75; }
+  71.81% { left: calc(54% + 6px); top: 104px; scale: 1; opacity: 1; }
+  74.68%, 100% { left: calc(54% + 6px); top: 104px; opacity: 0; }
 }
 @keyframes ff-hero-add-btn {
-  0%, 11% { scale: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-  12% { scale: 0.92; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.4); }
-  15% { scale: 1; box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-  16%, 50% { scale: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-  51% { scale: 0.92; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.4); }
-  54%, 100% { scale: 1; box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  0%, 10.53% { scale: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  11.49% { scale: 0.92; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.4); }
+  14.36% { scale: 1; box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  15.32%, 47.87% { scale: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  48.83% { scale: 0.92; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.4); }
+  51.7%, 100% { scale: 1; box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
 }
 @keyframes ff-hero-form-spouse {
-  0%, 14% { opacity: 0; translate: 0 -6px; }
-  16%, 34% { opacity: 1; translate: 0 0; }
-  37%, 100% { opacity: 0; translate: 0 -6px; }
+  0%, 13.4% { opacity: 0; translate: 0 -6px; }
+  15.32%, 32.55% { opacity: 1; translate: 0 0; }
+  35.43%, 100% { opacity: 0; translate: 0 -6px; }
 }
 @keyframes ff-hero-form-child {
-  0%, 53% { opacity: 0; translate: 0 -6px; }
-  55%, 74% { opacity: 1; translate: 0 0; }
-  77%, 100% { opacity: 0; translate: 0 -6px; }
+  0%, 50.74% { opacity: 0; translate: 0 -6px; }
+  52.66%, 70.85% { opacity: 1; translate: 0 0; }
+  73.72%, 100% { opacity: 0; translate: 0 -6px; }
 }
 @keyframes ff-hero-typing-spouse {
-  0%, 17% { max-width: 0; animation-timing-function: steps(13, end); }
-  26%, 100% { max-width: 7rem; }
+  0%, 16.28% { max-width: 0; animation-timing-function: steps(13, end); }
+  24.89%, 100% { max-width: 7rem; }
 }
 @keyframes ff-hero-typing-child {
-  0%, 56% { max-width: 0; animation-timing-function: steps(13, end); }
-  65%, 100% { max-width: 7rem; }
+  0%, 53.62% { max-width: 0; animation-timing-function: steps(13, end); }
+  62.23%, 100% { max-width: 7rem; }
 }
 @keyframes ff-hero-spouse-line {
-  0%, 37% { opacity: 0; }
-  41%, 95% { opacity: 1; }
+  0%, 35.43% { opacity: 0; }
+  39.26%, 95.21% { opacity: 1; }
   100% { opacity: 0; }
 }
 @keyframes ff-hero-child-line {
-  0%, 77% { stroke-dashoffset: 1; opacity: 1; }
-  82%, 95% { stroke-dashoffset: 0; opacity: 1; }
+  0%, 73.72% { stroke-dashoffset: 1; opacity: 1; }
+  78.51%, 95.21% { stroke-dashoffset: 0; opacity: 1; }
   100% { stroke-dashoffset: 0; opacity: 0; }
 }
 @keyframes ff-hero-spouse {
-  0%, 40% { opacity: 0; scale: 0.8; }
-  45%, 95% { opacity: 1; scale: 1; }
+  0%, 38.3% { opacity: 0; scale: 0.8; }
+  43.09%, 95.21% { opacity: 1; scale: 1; }
   100% { opacity: 0; scale: 1; }
 }
 @keyframes ff-hero-child {
-  0%, 81% { opacity: 0; scale: 0.8; }
-  86%, 95% { opacity: 1; scale: 1; }
+  0%, 77.55% { opacity: 0; scale: 0.8; }
+  82.34%, 95.21% { opacity: 1; scale: 1; }
   100% { opacity: 0; scale: 1; }
 }
 
