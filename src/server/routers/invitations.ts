@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { PUBLIC_USER_SELECT, userPicture } from "@/lib/user-picture";
+import { PUBLIC_USER_SELECT, userPictureOrDefault } from "@/lib/user-picture";
 import {
   isEmailConfigured,
   sendApprovalRequestEmail,
@@ -19,6 +19,7 @@ import { getPlanLimits } from "@/lib/plan-limits";
 import { broadcastTreeEvent } from "@/lib/realtime";
 import { assertTreeAccess } from "@/server/access";
 import { ensureCollaboratorMember } from "@/server/collaborator-member";
+import { linkedGenders } from "@/server/linked-gender";
 import { protectedProcedure, router } from "@/server/trpc";
 
 /** Error message the client matches to show the collaborator-cap state. */
@@ -391,6 +392,7 @@ export const invitationsRouter = router({
           orderBy: { createdAt: "asc" },
         }),
       ]);
+      const genders = await linkedGenders(collaborators.map((c) => c.userId));
 
       return {
         isOwner,
@@ -403,7 +405,7 @@ export const invitationsRouter = router({
             invitationId: null,
             email: c.user.email,
             name: c.user.name,
-            image: userPicture(c.user),
+            image: userPictureOrDefault(c.user, genders.get(c.userId)),
             role: c.role,
             canRevoke: isOwner,
             status: c.approvedAt ? ("accepted" as const) : ("awaiting_approval" as const),

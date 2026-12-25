@@ -1,11 +1,12 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { userPicture } from "@/lib/user-picture";
+import { userPictureOrDefault } from "@/lib/user-picture";
 import { sendAccessApprovedEmail } from "@/lib/email";
 import { broadcastTreeEvent } from "@/lib/realtime";
 import { assertTreeAccess } from "@/server/access";
 import { ensureCollaboratorMember } from "@/server/collaborator-member";
+import { linkedGenders } from "@/server/linked-gender";
 import { protectedProcedure, router } from "@/server/trpc";
 
 /**
@@ -48,6 +49,7 @@ export const approvalsRouter = router({
       }
     }
 
+    const genders = await linkedGenders(pending.map((entry) => entry.user.id));
     return pending.map((entry) => ({
       key: `${entry.treeId}:${entry.user.id}`,
       treeId: entry.treeId,
@@ -56,7 +58,7 @@ export const approvalsRouter = router({
         id: entry.user.id,
         name: entry.user.name,
         email: entry.user.email,
-        image: userPicture(entry.user),
+        image: userPictureOrDefault(entry.user, genders.get(entry.user.id)),
       },
       invitedBy: inviterOf.get(`${entry.treeId}:${entry.user.id}`) ?? null,
       viaJoinLink: entry.viaJoinLink,

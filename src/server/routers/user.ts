@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { configuredOAuthProviders } from "@/lib/auth.config";
 import { db } from "@/lib/db";
-import { userPicture } from "@/lib/user-picture";
+import { userPictureOrDefault } from "@/lib/user-picture";
 import { ONBOARDING_COMPLETE } from "@/lib/onboarding";
 import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 import { PHOTO_MAX_BYTES, PHOTO_TYPES, type PhotoContentType } from "@/lib/photo";
@@ -13,6 +13,7 @@ import { broadcastTreeEvent } from "@/lib/realtime";
 import { deleteUserCompletely } from "@/server/account-delete";
 import { getAccountStatus } from "@/server/account-status";
 import { optimiseAvatar } from "@/server/photo-optimise";
+import { linkedGenders } from "@/server/linked-gender";
 import { protectedProcedure, router } from "@/server/trpc";
 
 
@@ -43,11 +44,12 @@ export const userRouter = router({
       where: { id: ctx.session.user.id },
       select: profileSelect,
     });
+    const genders = await linkedGenders([user.id]);
     const { password, accounts, image, avatarUrl, _count, ...rest } = user;
     return {
       ...rest,
-      /** What to show: the uploaded avatar, else the OAuth provider's picture. */
-      avatar: userPicture({ avatarUrl, image }),
+      /** What to show: the uploaded avatar, else the OAuth provider's picture, else a default avatar. */
+      avatar: userPictureOrDefault({ avatarUrl, image }, genders.get(user.id)),
       hasUploadedAvatar: avatarUrl !== null,
       hasPassword: password !== null,
       /** Owns at least one tree, so the weekly digest applies to them. */

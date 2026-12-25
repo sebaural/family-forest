@@ -1,3 +1,5 @@
+import type { Gender } from "@prisma/client";
+
 // Birth and death dates are calendar dates stored as UTC midnight, so they must
 // be read back in UTC: local-time formatting shows 1 Jan 1980 as 1979 in the US.
 
@@ -9,6 +11,13 @@ export function memberFullName({ firstName, lastName }: MemberName): string {
 
 export function memberInitials({ firstName, lastName }: MemberName): string {
   return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+}
+
+/** The illustrated picture shown when there is no photo. */
+export function defaultAvatar(gender: Gender | null | undefined): string {
+  if (gender === "FEMALE") return "/avatars/female.webp";
+  if (gender === "MALE") return "/avatars/male.webp";
+  return "/avatars/neutral.webp";
 }
 
 /** "1952–2021", "b. 1980", "d. 2021", or "" when neither date is known. */

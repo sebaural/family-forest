@@ -7,6 +7,7 @@ import { isReadOnly } from "@/server/account-status";
 import { deleteTreePhotos, isR2Configured } from "@/lib/r2";
 import { broadcastTreeEvent } from "@/lib/realtime";
 import { assertTreeAccess, canCreateTree, CREATE_TREE_FORBIDDEN } from "@/server/access";
+import { linkedGenders } from "@/server/linked-gender";
 import { protectedProcedure, router } from "@/server/trpc";
 
 const treeId = z.cuid();
@@ -78,12 +79,13 @@ export const treesRouter = router({
       db.member.count({ where: { tree: { ownerId } } }),
       isReadOnly(ownerId),
     ]);
+    const genders = await linkedGenders([tree.owner.id, ...tree.collaborators.map((c) => c.user.id)]);
     return {
       ...tree,
       ownerMemberCount,
       locked,
-      owner: toPublicUser(tree.owner),
-      collaborators: tree.collaborators.map((c) => ({ ...c, user: toPublicUser(c.user) })),
+      owner: toPublicUser(tree.owner, genders.get(tree.owner.id)),
+      collaborators: tree.collaborators.map((c) => ({ ...c, user: toPublicUser(c.user, genders.get(c.user.id)) })),
       role,
       memberLimit: limits.members,
       collaboratorLimit: limits.collaborators,

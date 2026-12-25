@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { inputClass, mutedText } from "@/components/ui/styles";
-import { formatLifeYears, memberFullName, memberInitials } from "@/lib/member-format";
+import { defaultAvatar, formatLifeYears, memberFullName } from "@/lib/member-format";
 import { memberMatches } from "@/lib/member-search";
 import type { Member } from "@/trpc/types";
 
@@ -12,41 +12,31 @@ function isTypingTarget(target: EventTarget | null): boolean {
 }
 
 const AVATAR_SIZES = {
-  sm: "h-9 w-9 text-xs",
-  md: "h-10 w-10 text-sm",
-  lg: "h-20 w-20 text-xl",
+  sm: "h-9 w-9",
+  md: "h-10 w-10",
+  lg: "h-20 w-20",
 } as const;
 
 export function MemberAvatar({
   member,
   size = "sm",
 }: {
-  member: Pick<Member, "firstName" | "lastName" | "photoUrl"> & { accountPhotoUrl?: string | null };
+  member: Pick<Member, "gender" | "photoUrl"> & { accountPhotoUrl?: string | null };
   size?: keyof typeof AVATAR_SIZES;
 }) {
   const sizeClass = AVATAR_SIZES[size];
   // A member linked to an account shows that account's own picture, as the header does.
-  const src = member.accountPhotoUrl ?? member.photoUrl;
-  if (src) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element -- photo hosts aren't known up front
-      <img
-        src={src}
-        alt=""
-        // Not loading="lazy": graph exports need every node's photo loaded.
-        decoding="async"
-        referrerPolicy="no-referrer"
-        className={`${sizeClass} shrink-0 rounded-full object-cover`}
-      />
-    );
-  }
+  const src = member.accountPhotoUrl ?? member.photoUrl ?? defaultAvatar(member.gender);
   return (
-    <span
-      aria-hidden
-      className={`flex ${sizeClass} shrink-0 items-center justify-center rounded-full bg-emerald-100 font-semibold text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200`}
-    >
-      {memberInitials(member)}
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element -- photo hosts aren't known up front
+    <img
+      src={src}
+      alt=""
+      // Not loading="lazy": graph exports need every node's photo loaded.
+      decoding="async"
+      referrerPolicy="no-referrer"
+      className={`${sizeClass} shrink-0 rounded-full object-cover`}
+    />
   );
 }
 

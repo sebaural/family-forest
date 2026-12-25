@@ -3,7 +3,7 @@
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { memo } from "react";
 import type { MemberNodeType } from "@/hooks/useTreeGraph";
-import { formatLifespan, memberFullName, memberInitials } from "@/lib/member-format";
+import { defaultAvatar, formatLifespan, memberFullName, memberInitials } from "@/lib/member-format";
 
 // Handles only anchor edges (the canvas uses loose connections and users can't
 // draw links), so they stay invisible.
@@ -16,7 +16,7 @@ const STATUS_PILL = {
 } as const;
 
 /**
- * A 152 × 128 card: photo or initials, the full name on up to two lines,
+ * A 152 × 128 card: photo or default avatar (initials when photos are off), the full name on up to two lines,
  * lifespan with age, and a status tag. Editors get a "+" for adding relatives,
  * and anyone with descendants a collapse toggle below the card.
  */
@@ -25,7 +25,10 @@ export const MemberNode = memo(function MemberNode({ data, selected }: NodeProps
   const name = memberFullName(member);
   const showDates = data.showDates !== false;
   const lifespan = showDates ? formatLifespan(member.birthDate, member.deathDate) : "";
-  const photo = data.showPhotos !== false ? (member.accountPhotoUrl ?? member.photoUrl) : null;
+  const photo =
+    data.showPhotos !== false
+      ? (member.accountPhotoUrl ?? member.photoUrl ?? defaultAvatar(member.gender))
+      : null;
   const pill = data.directAncestor ? STATUS_PILL.ancestor : data.status ? STATUS_PILL[data.status] : null;
   const place = data.showPlaces ? member.birthPlace : null;
 

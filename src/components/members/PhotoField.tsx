@@ -9,11 +9,12 @@ import { isPhotoContentType, PHOTO_MAX_BYTES } from "@/lib/photo";
 import { getErrorMessage } from "@/lib/trpc-error";
 import { uploadFile } from "@/lib/upload";
 import { trpc } from "@/trpc/client";
+import type { Member } from "@/trpc/types";
 
 interface PhotoFieldProps {
   treeId: string;
-  firstName: string;
-  lastName: string;
+  /** Picks the default avatar shown while there is no picture. */
+  gender: Member["gender"];
   value: string | null;
   onChange: (photoUrl: string | null) => void;
   onUploadingChange: (uploading: boolean) => void;
@@ -22,8 +23,7 @@ interface PhotoFieldProps {
 
 export function PhotoField({
   treeId,
-  firstName,
-  lastName,
+  gender,
   value,
   onChange,
   onUploadingChange,
@@ -95,7 +95,7 @@ export function PhotoField({
         dragging ? "bg-emerald-50 ring-2 ring-emerald-500 dark:bg-emerald-950" : ""
       }`}
     >
-      <MemberAvatar member={{ firstName: firstName || "?", lastName, photoUrl: value }} size="lg" />
+      <MemberAvatar member={{ gender, photoUrl: value }} size="lg" />
       <div className="min-w-0 space-y-2">
         <span className="block text-sm font-medium">Picture</span>
         {canEdit && (

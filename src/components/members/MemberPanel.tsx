@@ -105,7 +105,7 @@ function MemberDetails({ member }: { member: Member }) {
   ] as const;
   return (
     <div className="space-y-4">
-      {(member.accountPhotoUrl ?? member.photoUrl) && <MemberAvatar member={member} size="lg" />}
+      <MemberAvatar member={member} size="lg" />
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
         {rows.map(([label, value]) =>
           value ? (
@@ -201,6 +201,9 @@ export function MemberPanel({
     void utils.trees.get.invalidate({ treeId });
     void utils.trees.list.invalidate();
     void utils.activity.list.invalidate({ treeId });
+    // Account pictures fall back to an avatar that follows the linked member's gender.
+    void utils.users.me.invalidate();
+    void utils.invitations.invalidate();
   };
 
   const addMember = trpc.members.add.useMutation({
@@ -266,6 +269,7 @@ export function MemberPanel({
 
   const saving = addMember.isPending || updateMember.isPending;
   const photoUrl = form.watch("photoUrl");
+  const gender = form.watch("gender");
   const [firstName, lastName] = form.watch(["firstName", "lastName"]);
   const saveError = addMember.error ?? updateMember.error;
   const newName = memberFullName({ firstName, lastName }).trim() || "this member";
@@ -413,8 +417,7 @@ export function MemberPanel({
             {(photoUploadsEnabled || photoUrl) && (
               <PhotoField
                 treeId={treeId}
-                firstName={firstName}
-                lastName={lastName}
+                gender={gender || null}
                 value={photoUrl}
                 onChange={(url) => form.setValue("photoUrl", url, { shouldDirty: true })}
                 onUploadingChange={setUploadingPhoto}
