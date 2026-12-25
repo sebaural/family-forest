@@ -16,13 +16,14 @@ import {
   type NodeTypes,
 } from "@xyflow/react";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { flushSync } from "react-dom";
 import type { CanvasApi } from "@/components/tree-canvas/canvas-api";
 import { FamilyEdge } from "@/components/tree-canvas/FamilyEdge";
 import { GenerationAxis, GenerationBands, laneLabels } from "@/components/tree-canvas/GenerationLanes";
 import { MemberNode } from "@/components/tree-canvas/MemberNode";
 import { NodeContextMenu, type NodeMenuActions } from "@/components/tree-canvas/NodeContextMenu";
 import { RelationshipEdge } from "@/components/tree-canvas/RelationshipEdge";
-import { useTreeExport } from "@/components/tree-canvas/tree-export";
+import { exportTree, type ExportFormat, type TreeExportInfo } from "@/components/tree-canvas/tree-export";
 import { errorText, mutedText, secondaryButton } from "@/components/ui/styles";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useStoredState } from "@/hooks/useStoredState";
@@ -51,6 +52,16 @@ function parseCollapsed(raw: string | null): string[] {
   } catch {
     return [];
   }
+}
+
+/** Resolves once the cards and lines are drawn and have finished moving or fading. */
+async function settled(container: HTMLElement) {
+  const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  await frame();
+  await frame();
+  const moving = container.getAnimations({ subtree: true }).map((animation) => animation.finished);
+  const timeout = new Promise<void>((resolve) => window.setTimeout(resolve, 1000));
+  await Promise.race([Promise.allSettled(moving), timeout]);
 }
 
 export interface TreeCanvasProps extends NodeMenuActions {
@@ -84,8 +95,8 @@ export function TreeCanvas({
   canEdit,
   onOpenMember,
   addMemberButton,
-  selectedId,
-  searchQuery,
+  selectedId: openMemberId,
+  searchQuery: searchText,
   viewOptions,
   apiRef,
   ...menuActions
@@ -102,7 +113,20 @@ export function TreeCanvas({
   const fitted = useRef(false);
   const isMobile = useMediaQuery("(max-width: 767px)");
   const me = trpc.users.me.useQuery();
-  const exportImage = useTreeExport(containerRef);
+  // Exports show the plain tree: selection and search are off while one is drawn.
+  const [exporting, setExporting] = useState(false);
+  const selectedId = exporting ? null : openMemberId;
+  const searchQuery = exporting ? "" : searchText;
+  const downloadTree = useCallback(async (format: ExportFormat, info: TreeExportInfo) => {
+    flushSync(() => setExporting(true));
+    try {
+      if (!containerRef.current) throw new Error("The canvas isn't ready");
+      await settled(containerRef.current);
+      await exportTree(containerRef.current, format, info);
+    } finally {
+      setExporting(false);
+    }
+  }, []);
 
   // New layout from the data: move nodes there (CSS animates the transform).
   useEffect(() => {
@@ -145,12 +169,12 @@ export function TreeCanvas({
       fit: () => void fitView({ padding: "8%", duration: 300 }),
       centerOn,
       resetLayout,
-      exportImage,
+      exportTree: downloadTree,
     };
     return () => {
       apiRef.current = null;
     };
-  }, [apiRef, zoomIn, zoomOut, fitView, centerOn, resetLayout, exportImage]);
+  }, [apiRef, zoomIn, zoomOut, fitView, centerOn, resetLayout, downloadTree]);
 
   const closeMenu = useCallback(() => setMenu(null), []);
   const openMenu = useCallback((member: Member, x: number, y: number) => setMenu({ member, x, y }), []);

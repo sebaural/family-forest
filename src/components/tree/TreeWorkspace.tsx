@@ -11,8 +11,8 @@ import { ShareDialog } from "@/components/share/ShareDialog";
 import { ShareMenuButton, ShareSheet } from "@/components/share/ShareMenu";
 import type { CanvasApi } from "@/components/tree-canvas/canvas-api";
 import { DockIcons, MobileDock } from "@/components/tree-canvas/MobileDock";
-import type { ImageFormat } from "@/components/tree-canvas/tree-export";
-import { ExportMenu, PdfExportDialog, useExportActions } from "@/components/tree/ExportMenu";
+import type { ExportFormat } from "@/components/tree-canvas/tree-export";
+import { ExportMenu, useExportActions } from "@/components/tree/ExportMenu";
 import { MemberDetailBody, MemberDetailPanel } from "@/components/tree/MemberDetailPanel";
 import { MemberList } from "@/components/tree/MemberList";
 import { GraphIcon, ListIcon, TreeSearch, ViewOptionsMenu } from "@/components/tree/TreeToolbar";
@@ -152,11 +152,14 @@ export function TreeWorkspace({
   const [sheetSnap, setSheetSnap] = useState<SheetSnap | null>(null);
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const canvasApi = useRef<CanvasApi | null>(null);
-  const exportImage = useCallback(
-    (format: ImageFormat) => canvasApi.current?.exportImage(format) ?? Promise.resolve(),
-    [],
+  const exportName = tree.data?.name ?? "";
+  const exportCount = tree.data?.members.length ?? 0;
+  const exportTree = useCallback(
+    (format: ExportFormat) =>
+      canvasApi.current?.exportTree(format, { name: exportName, memberCount: exportCount }) ?? Promise.resolve(),
+    [exportName, exportCount],
   );
-  const mobileExport = useExportActions(exportImage);
+  const mobileExport = useExportActions(exportTree);
 
   useTreeEvents(treeId, realtime);
 
@@ -258,7 +261,7 @@ export function TreeWorkspace({
       ? [
           { label: "Export SVG", separatorBefore: true, onSelect: () => void mobileExport.run("svg") },
           { label: "Export JPEG", onSelect: () => void mobileExport.run("jpeg") },
-          ...(canEdit ? [{ label: "Export PDF ⚡ Pro", onSelect: mobileExport.openPdf }] : []),
+          ...(canEdit ? [{ label: "Export PDF", onSelect: () => void mobileExport.run("pdf") }] : []),
           {
             label: "Generation lanes",
             separatorBefore: true,
@@ -346,7 +349,7 @@ export function TreeWorkspace({
                 <span className="max-lg:sr-only">Activity</span>
               </button>
             )}
-            {isGraph && <ExportMenu exportImage={exportImage} showPdf={canEdit} buttonClassName={toolButton} />}
+            {isGraph && <ExportMenu exportTree={exportTree} showPdf={canEdit} buttonClassName={toolButton} />}
             {isOwner && (
               <KebabMenu
                 label="Tree actions"
@@ -502,7 +505,6 @@ export function TreeWorkspace({
           {detailProps && <MemberDetailBody key={detailProps.member.id} {...detailProps} />}
         </BottomSheet>
       )}
-      <PdfExportDialog open={mobileExport.pdfOpen} onClose={mobileExport.closePdf} />
 
       <Dialog
         open={adding}

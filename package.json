@@ -33,7 +33,6 @@
     "@xyflow/react": "^13.0.1",
     "bcryptjs": "^3.0.3",
     "date-fns": "^4.4.0",
-    "html-to-image": "1.11.11",
     "jiti": "^2.7.0",
     "jose": "^6.2.15",
     "next": "14.2.35",

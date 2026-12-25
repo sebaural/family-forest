@@ -58,6 +58,8 @@ export const MemberNode = memo(function MemberNode({ data, selected }: NodeProps
         // eslint-disable-next-line @next/next/no-img-element -- photo hosts aren't known up front
         <img
           src={photo}
+          // Drawn by exports when the photo can't be loaded.
+          data-fallback={defaultAvatar(member.gender)}
           alt=""
           // Not loading="lazy": graph exports need every node's photo loaded.
           decoding="async"
@@ -96,6 +98,7 @@ export const MemberNode = memo(function MemberNode({ data, selected }: NodeProps
       {data.onMenu && (
         <button
           type="button"
+          data-export="skip"
           aria-label={`Add a relative or edit ${name}`}
           tabIndex={-1}
           onClick={(event) => {

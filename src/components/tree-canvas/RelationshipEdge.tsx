@@ -28,7 +28,7 @@ function Rings({ x, y, stroke, double }: { x: number; y: number; stroke: string;
 /**
  * Spouse (dashed, two rings) and partner (dotted, one ring) links: a straight
  * line between the facing sides of the two cards. The label is SVG, shown on
- * hover by CSS (.ff-edge-label in globals.css), so it also survives image export.
+ * hover by CSS (.ff-edge-label in globals.css); exports leave it out.
  */
 export function RelationshipEdge({ id, sourceX, sourceY, targetX, targetY, data }: EdgeProps<RelationshipEdgeType>) {
   const kind = data?.kind ?? "SPOUSE";

@@ -1,4 +1,4 @@
-import type { ImageFormat } from "@/components/tree-canvas/tree-export";
+import type { ExportFormat, TreeExportInfo } from "@/components/tree-canvas/tree-export";
 
 /**
  * What the workspace's header, dock and search can ask the canvas to do. The
@@ -10,5 +10,6 @@ export interface CanvasApi {
   fit: () => void;
   centerOn: (memberId: string) => void;
   resetLayout: () => void;
-  exportImage: (format: ImageFormat) => Promise<void>;
+  /** Downloads the whole tree, under the tree's own name. */
+  exportTree: (format: ExportFormat, info: TreeExportInfo) => Promise<void>;
 }

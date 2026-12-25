@@ -1,54 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import type { ImageFormat } from "@/components/tree-canvas/tree-export";
-import { Dialog } from "@/components/ui/Dialog";
+import type { ExportFormat } from "@/components/tree-canvas/tree-export";
 import { KebabMenu } from "@/components/ui/KebabMenu";
-import { primaryButton, secondaryButton } from "@/components/ui/styles";
-import { trpc } from "@/trpc/client";
-
-/** Says PDF export is coming soon; on Free, also that it will be part of Pro. */
-export function PdfExportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const plan = trpc.users.plan.useQuery(undefined, { enabled: open });
-  const isFree = (plan.data?.plan ?? "FREE") === "FREE";
-  return (
-    <Dialog open={open} onClose={onClose} title="PDF export is coming soon">
-      <div className="space-y-4">
-        <p className="text-sm">
-          {isFree
-            ? "Print-ready PDF export will be part of the Pro plan, which is coming soon too. For now, you can export your tree as SVG or JPEG for free."
-            : "PDF export arrives with the next release. Use SVG or JPEG export for now."}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {isFree && (
-            <Link href="/pricing" className={primaryButton}>
-              See plans
-            </Link>
-          )}
-          <button type="button" onClick={onClose} className={secondaryButton}>
-            Close
-          </button>
-        </div>
-      </div>
-    </Dialog>
-  );
-}
 
 /**
- * Hook for any Export control: runs an image export with a busy flag and an
- * error message, and owns the PDF dialog.
+ * Hook for any Export control: runs an export with a busy flag and an
+ * error message.
  */
-export function useExportActions(exportImage: (format: ImageFormat) => Promise<void>) {
-  const [busy, setBusy] = useState<ImageFormat | null>(null);
+export function useExportActions(exportTree: (format: ExportFormat) => Promise<void>) {
+  const [busy, setBusy] = useState<ExportFormat | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pdfOpen, setPdfOpen] = useState(false);
 
-  const run = async (format: ImageFormat) => {
+  const run = async (format: ExportFormat) => {
     setBusy(format);
     setError(null);
     try {
-      await exportImage(format);
+      await exportTree(format);
     } catch (cause) {
       console.error("Tree export failed", cause);
       setError("Export failed. Please try again.");
@@ -57,20 +25,20 @@ export function useExportActions(exportImage: (format: ImageFormat) => Promise<v
     }
   };
 
-  return { busy, error, run, pdfOpen, openPdf: () => setPdfOpen(true), closePdf: () => setPdfOpen(false) };
+  return { busy, error, run };
 }
 
-/** Header "Export ▾" menu: SVG, JPEG, and PDF (Pro) for Owners and Editors. */
+/** Header "Export ▾" menu: SVG, JPEG, and PDF for Owners and Editors. */
 export function ExportMenu({
-  exportImage,
+  exportTree,
   showPdf,
   buttonClassName,
 }: {
-  exportImage: (format: ImageFormat) => Promise<void>;
+  exportTree: (format: ExportFormat) => Promise<void>;
   showPdf: boolean;
   buttonClassName: string;
 }) {
-  const actions = useExportActions(exportImage);
+  const actions = useExportActions(exportTree);
   return (
     <div className="flex items-center">
       <KebabMenu
@@ -97,7 +65,7 @@ export function ExportMenu({
         items={[
           { label: "SVG image", onSelect: () => void actions.run("svg"), disabled: actions.busy !== null },
           { label: "JPEG image", onSelect: () => void actions.run("jpeg"), disabled: actions.busy !== null },
-          ...(showPdf ? [{ label: "PDF ⚡ Pro", onSelect: actions.openPdf }] : []),
+          ...(showPdf ? [{ label: "PDF", onSelect: () => void actions.run("pdf"), disabled: actions.busy !== null }] : []),
         ]}
       />
       {actions.error && (
@@ -105,7 +73,6 @@ export function ExportMenu({
           {actions.error}
         </span>
       )}
-      <PdfExportDialog open={actions.pdfOpen} onClose={actions.closePdf} />
     </div>
   );
 }

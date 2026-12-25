@@ -146,7 +146,7 @@ export function Features() {
           <h3 className="mt-4 font-semibold">Print-ready wall art &amp; keepsakes</h3>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
             A print shop for framed tree posters and keepsake gifts is on its way. Today you can already
-            export your tree as SVG or JPEG, with PDF coming soon.
+            export your tree as PDF, SVG or JPEG.
           </p>
         </article>
       </div>
@@ -206,7 +206,7 @@ const STEPS = [
   },
   {
     title: "Export & frame",
-    text: "Download your tree as SVG or JPEG (PDF coming soon), ready for reunions, framing and gifts.",
+    text: "Download your tree as PDF, SVG or JPEG, ready for reunions, framing and gifts.",
     art: (
       <div className="flex items-end gap-2">
         {["SVG", "JPEG", "PDF"].map((format) => (

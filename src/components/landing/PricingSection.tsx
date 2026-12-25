@@ -56,7 +56,7 @@ export function PricingSection({ signedIn }: { signedIn: boolean }) {
         count(free.trees, "tree"),
         `${count(free.collaborators, "editor")} per tree`,
         "Unlimited viewers",
-        "SVG & JPEG export",
+        "PDF, SVG & JPEG export",
       ],
       cta: (
         <Link href={signedIn ? "/dashboard" : "/auth/sign-up"} className={`${secondaryButton} w-full`}>
@@ -73,7 +73,7 @@ export function PricingSection({ signedIn }: { signedIn: boolean }) {
         `${count(pro.trees, "tree")} & ${count(pro.members, "member").toLowerCase()}`,
         `Up to ${count(pro.collaborators, "editor")} per tree`,
         "Unlimited viewers",
-        "PDF export, plus SVG & JPEG",
+        "PDF, SVG & JPEG export",
       ],
       cta: <ComingSoonButton />,
     },
