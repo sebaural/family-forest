@@ -33,11 +33,11 @@ export function UserMenu({ initialName, email }: { initialName: string | null; e
       >
         <UserAvatar name={name} email={me.data?.email ?? email} src={me.data?.avatar ?? null} />
         {/* The name is the link text (hidden visually on phones); the suffix says where it goes. */}
-        <span className="sr-only truncate text-sm sm:not-sr-only">{name ?? email}</span>
+        <span className="sr-only text-sm sm:not-sr-only sm:truncate">{name ?? email}</span>
         <span className="sr-only">, account settings</span>
       </Link>
       <form action={signOutAction}>
-        <button type="submit" className={secondaryButton}>
+        <button type="submit" className={`${secondaryButton} sm:whitespace-nowrap`}>
           Sign out
         </button>
       </form>

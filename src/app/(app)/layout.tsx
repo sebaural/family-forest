@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountStatusBanner } from "@/components/account/AccountStatusBanner";
+import { SiteNav } from "@/components/landing/LandingHeader";
+import { LandingFooter } from "@/components/landing/LandingSections";
 import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { UserMenu } from "@/components/user/UserMenu";
@@ -23,6 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Link href="/dashboard" className="shrink-0">
           <Logo />
         </Link>
+        <SiteNav />
         <div className="flex min-w-0 items-center gap-3">
           <ThemeToggle />
           <UserMenu initialName={session.user.name ?? null} email={session.user.email ?? ""} />
@@ -30,6 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </header>
       <AccountStatusBanner />
       {children}
+      <LandingFooter signedIn />
     </div>
   );
 }

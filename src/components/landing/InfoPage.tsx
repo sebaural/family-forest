@@ -1,15 +1,13 @@
 import type { Route } from "next";
 import Link from "next/link";
-import { LandingHeader } from "@/components/landing/LandingHeader";
-import { LandingFooter } from "@/components/landing/LandingSections";
+import { SiteShell } from "@/components/landing/SiteShell";
 import { env } from "@/env";
-import { auth } from "@/lib/auth";
 
 const textLink =
   "font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300";
 
 /** Frame for the public text pages (Privacy, Data, Contact): landing header, a readable column, landing footer. */
-export async function InfoPage({
+export function InfoPage({
   title,
   intro,
   updated,
@@ -20,19 +18,15 @@ export async function InfoPage({
   updated?: string;
   children: React.ReactNode;
 }) {
-  const session = await auth();
-  const signedIn = !!session?.user;
   return (
-    <div className="flex min-h-dvh flex-col">
-      <LandingHeader signedIn={signedIn} />
+    <SiteShell>
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 md:py-14">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
         {updated && <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Last updated {updated}</p>}
         <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">{intro}</p>
         {children}
       </main>
-      <LandingFooter signedIn={signedIn} />
-    </div>
+    </SiteShell>
   );
 }
 

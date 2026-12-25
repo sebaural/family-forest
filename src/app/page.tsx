@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import { LandingHeader } from "@/components/landing/LandingHeader";
 import {
   Features,
   FinalCta,
   Hero,
-  LandingFooter,
   Steps,
   TrustStrip,
 } from "@/components/landing/LandingSections";
 import { PricingSection } from "@/components/landing/PricingSection";
+import { SiteShell } from "@/components/landing/SiteShell";
 import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -22,8 +21,7 @@ export default async function HomePage() {
   const signedIn = !!session?.user;
 
   return (
-    <>
-      <LandingHeader signedIn={signedIn} />
+    <SiteShell>
       <main>
         <Hero signedIn={signedIn} />
         <Features />
@@ -32,7 +30,6 @@ export default async function HomePage() {
         <TrustStrip />
         <FinalCta signedIn={signedIn} />
       </main>
-      <LandingFooter signedIn={signedIn} />
-    </>
+    </SiteShell>
   );
 }

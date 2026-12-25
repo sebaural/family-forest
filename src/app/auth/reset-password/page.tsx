@@ -13,7 +13,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   const valid = (await findValidResetToken(token)) !== null;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-4 dark:text-[rgb(142,162,203)]">
+    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-10 dark:text-[rgb(142,162,203)]">
       <h1 className="text-2xl font-semibold">Choose a new password</h1>
       {valid ? (
         <ResetPasswordForm token={token} minLength={PASSWORD_MIN_LENGTH} />

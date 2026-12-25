@@ -7,13 +7,24 @@ import { primaryButton } from "@/components/ui/styles";
 
 function NavLink({ href, label }: { href: string; label: string }) {
   return (
-    <a href={href} data-label={label} className={`${navLink} inline-flex`}>
+    <a href={href} data-label={label} className={`${navLink} inline-flex whitespace-nowrap`}>
       {label}
     </a>
   );
 }
 
-/** Landing page header. Signed-in visitors get Sign out / "Your trees" in place of Sign in / Start free. */
+/** The site links shared by this header and the app's; phones have them in the footer only. */
+export function SiteNav() {
+  return (
+    <nav aria-label="Main" className="ml-auto mr-2 hidden items-center gap-6 md:flex">
+      <NavLink href="/#features" label="Features" />
+      <NavLink href="/#how-it-works" label="How it works" />
+      <NavLink href="/#pricing" label="Pricing" />
+    </nav>
+  );
+}
+
+/** Header of every page outside the app area. Signed-in visitors get Sign out / "Your trees" in place of Sign in / Start free. */
 export function LandingHeader({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="sticky top-0 z-20 border-b border-gray-200 bg-white/85 backdrop-blur dark:bg-[#0f1418]/85 dark:border-gray-800">
@@ -21,11 +32,7 @@ export function LandingHeader({ signedIn }: { signedIn: boolean }) {
         <Link href="/" className="shrink-0">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="ml-auto mr-2 hidden items-center gap-6 md:flex">
-          <NavLink href="/#features" label="Features" />
-          <NavLink href="/#how-it-works" label="How it works" />
-          <NavLink href="/#pricing" label="Pricing" />
-        </nav>
+        <SiteNav />
         <div className="flex items-center gap-2 sm:gap-3">
           {signedIn ? (
             <>

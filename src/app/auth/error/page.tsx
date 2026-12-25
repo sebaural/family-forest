@@ -20,7 +20,7 @@ export default function AuthErrorPage({ searchParams }: AuthErrorPageProps) {
   const message = (searchParams.error && ERROR_MESSAGES[searchParams.error]) || DEFAULT_MESSAGE;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 px-4">
+    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 px-4 py-10">
       <h1 className="text-2xl font-semibold">Sign-in error</h1>
       <p role="alert">{message}</p>
       <Link href="/auth/sign-in" className="font-medium text-emerald-700 underline">
