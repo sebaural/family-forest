@@ -21,13 +21,12 @@ export function LandingHeader({ signedIn }: { signedIn: boolean }) {
         <Link href="/" className="shrink-0">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
+        <nav aria-label="Main" className="ml-auto mr-2 hidden items-center gap-6 md:flex">
           <NavLink href="/#features" label="Features" />
           <NavLink href="/#how-it-works" label="How it works" />
           <NavLink href="/#pricing" label="Pricing" />
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
-          <ThemeToggle />
           {signedIn ? (
             <>
               <form action={signOutAction}>
@@ -55,6 +54,7 @@ export function LandingHeader({ signedIn }: { signedIn: boolean }) {
               </Link>
             </>
           )}
+          <ThemeToggle />
         </div>
       </div>
     </header>
