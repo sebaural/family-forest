@@ -27,8 +27,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </Link>
         <SiteNav />
         <div className="flex min-w-0 items-center gap-3">
-          <ThemeToggle />
           <UserMenu initialName={session.user.name ?? null} email={session.user.email ?? ""} />
+          <ThemeToggle />
         </div>
       </header>
       <AccountStatusBanner />
