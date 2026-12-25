@@ -44,6 +44,7 @@
   --card: #08141d;
   --card-border: #3975a5;
   --member-card-border: #739bbb;
+  --field-text: rgb(237 243 255);
 
   --accent: #2dd4bf;
   --green: #4ade80;
@@ -58,6 +59,14 @@
 body {
   color: var(--foreground);
   background: var(--background);
+}
+
+/*
+ * Dark theme: the text typed or picked in every form field, whatever classes it has.
+ * The tree header's search pill (type="search") isn't a form field and keeps its own.
+ */
+:root.dark :is(input:not([type="search"]), select, textarea) {
+  color: var(--field-text);
 }
 
 /* React Flow picks colours with light-dark(); make it follow our theme, not only the OS. */
