@@ -21,12 +21,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-gray-200 px-4 dark:border-gray-800">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-4 max-sm:gap-2 border-b border-gray-200 px-4 max-[359px]:px-2 dark:border-gray-800">
         <Link href="/dashboard" className="shrink-0">
           <Logo />
         </Link>
         <SiteNav />
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3 max-sm:gap-2">
           <UserMenu initialName={session.user.name ?? null} email={session.user.email ?? ""} />
           <ThemeToggle />
         </div>

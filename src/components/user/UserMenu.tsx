@@ -16,7 +16,7 @@ export function UserMenu({ initialName, email }: { initialName: string | null; e
   const name = me.data?.name ?? initialName;
 
   return (
-    <div className="flex min-w-0 items-center gap-3">
+    <div className="flex min-w-0 items-center gap-3 max-sm:gap-2">
       <Link
         href="/settings/profile"
         onClick={() => {
@@ -29,7 +29,7 @@ export function UserMenu({ initialName, email }: { initialName: string | null; e
             // Storage blocked: close falls back to the dashboard.
           }
         }}
-        className="flex min-w-0 items-center gap-2 rounded-full p-0.5 pr-2 hover:bg-gray-100 dark:hover:bg-gray-800"
+        className="flex min-w-0 items-center gap-2 rounded-full p-0.5 pr-2 max-sm:shrink-0 max-sm:pr-0.5 hover:bg-gray-100 dark:hover:bg-gray-800"
       >
         <UserAvatar name={name} email={me.data?.email ?? email} src={me.data?.avatar ?? null} />
         {/* The name is the link text (hidden visually on phones); the suffix says where it goes. */}
@@ -37,7 +37,7 @@ export function UserMenu({ initialName, email }: { initialName: string | null; e
         <span className="sr-only">, account settings</span>
       </Link>
       <form action={signOutAction}>
-        <button type="submit" className={`${secondaryButton} sm:whitespace-nowrap`}>
+        <button type="submit" className={`${secondaryButton} whitespace-nowrap max-sm:px-2.5 max-sm:py-1.5 max-sm:text-xs`}>
           Sign out
         </button>
       </form>
