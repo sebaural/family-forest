@@ -1,12 +1,11 @@
 import { TRPCError } from "@trpc/server";
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { TreeWorkspace } from "@/components/tree/TreeWorkspace";
 import { db } from "@/lib/db";
 import { getRealtimeClientConfig } from "@/lib/realtime";
-import { MEMBERS_PAGE_SIZE, viewCookieName } from "@/lib/tree-workspace";
+import { MEMBERS_PAGE_SIZE } from "@/lib/tree-workspace";
 import { sessionExpiredPath } from "@/server/session";
 import { serverClient } from "@/trpc/server";
 
@@ -48,15 +47,11 @@ export default async function TreePage({ params }: { params: { treeId: string } 
     throw error;
   }
 
-  const savedView = cookies().get(viewCookieName(treeId))?.value;
-  const initialView = savedView === "graph" || savedView === "list" ? savedView : null;
-
   return (
     <TreeWorkspace
       treeId={treeId}
       realtime={getRealtimeClientConfig()}
       initialData={initialData}
-      initialView={initialView}
     />
   );
 }

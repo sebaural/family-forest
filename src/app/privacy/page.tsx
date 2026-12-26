@@ -80,8 +80,7 @@ export default function PrivacyPage() {
 
       <InfoSection title="Cookies and browser storage">
         <p>
-          We use cookies to keep you signed in and to remember whether you last viewed a tree as a list or a graph.
-          Your browser also stores display preferences, such as the light or dark theme.
+          We use cookies to keep you signed in. Your browser also stores display preferences, such as the light or dark theme.
         </p>
       </InfoSection>
 

@@ -78,7 +78,8 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
           </p>
           <div className="mt-8 flex flex-wrap items-start gap-3">
             <Link
-              href={signedIn ? "/dashboard" : "/auth/sign-up"}
+              href={signedIn ? "/tree" : "/auth/sign-up"}
+              prefetch={signedIn ? false : undefined}
               className={`${primaryButton} flex-col !gap-0 px-6 py-2.5`}
             >
               <span className="text-base">{signedIn ? "Go to your trees" : "Build your free tree"}</span>
@@ -283,7 +284,8 @@ export function FinalCta({ signedIn }: { signedIn: boolean }) {
           Start with the people you know; your family fills in the rest.
         </p>
         <Link
-          href={signedIn ? "/dashboard" : "/auth/sign-up"}
+          href={signedIn ? "/tree" : "/auth/sign-up"}
+          prefetch={signedIn ? false : undefined}
           className={`${primaryButton} mt-6 px-6 py-2.5 text-base`}
         >
           {signedIn ? "Go to your trees" : "Build your free tree"}

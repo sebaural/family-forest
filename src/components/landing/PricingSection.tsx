@@ -59,7 +59,11 @@ export function PricingSection({ signedIn }: { signedIn: boolean }) {
         "PDF, SVG & JPEG export",
       ],
       cta: (
-        <Link href={signedIn ? "/dashboard" : "/auth/sign-up"} className={`${secondaryButton} w-full`}>
+        <Link
+          href={signedIn ? "/tree" : "/auth/sign-up"}
+          prefetch={signedIn ? false : undefined}
+          className={`${secondaryButton} w-full`}
+        >
           {signedIn ? "Go to your trees" : "Start building free"}
         </Link>
       ),

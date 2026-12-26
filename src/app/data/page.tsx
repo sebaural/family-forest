@@ -16,7 +16,7 @@ export default function DataPage() {
         <p>You can download any tree you have access to as an image that looks just like it does in the app:</p>
         <ol className="list-decimal space-y-2 pl-5 marker:font-medium marker:text-emerald-600">
           <li>
-            Open the tree from <InfoLink href="/dashboard">your trees</InfoLink> and switch to the Graph view.
+            Open the tree from <InfoLink href="/dashboard">your trees</InfoLink>. It opens in the Graph view.
           </li>
           <li>Open the Export menu.</li>
           <li>

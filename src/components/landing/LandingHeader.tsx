@@ -42,7 +42,8 @@ export function LandingHeader({ signedIn }: { signedIn: boolean }) {
                 </button>
               </form>
               <Link
-                href="/dashboard"
+                href="/tree"
+                prefetch={false}
                 className={`${primaryButton} whitespace-nowrap max-sm:px-2.5 max-sm:py-1.5 max-sm:text-xs`}
               >
                 Your trees

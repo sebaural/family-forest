@@ -28,7 +28,7 @@ import { useTreeMembers } from "@/hooks/useTreeMembers";
 import { memberFullName } from "@/lib/member-format";
 import { memberMatches } from "@/lib/member-search";
 import type { RealtimeClientConfig } from "@/lib/tree-events";
-import { MEMBERS_PAGE_SIZE, viewCookieName, type WorkspaceView } from "@/lib/tree-workspace";
+import { MEMBERS_PAGE_SIZE, type WorkspaceView } from "@/lib/tree-workspace";
 import { parseViewOptions, viewOptionsKey } from "@/lib/tree-view-options";
 import { getErrorMessage } from "@/lib/trpc-error";
 import { trpc } from "@/trpc/client";
@@ -41,45 +41,6 @@ const TreeGraph = dynamic(() => import("@/components/tree-canvas/TreeCanvas"), {
     <p className={`flex flex-1 items-center justify-center p-6 ${mutedText}`}>Loading tree…</p>
   ),
 });
-
-const viewKey = (treeId: string) => `ff:view:${treeId}`;
-
-function persistView(treeId: string, view: WorkspaceView) {
-  // The cookie lets the server render the right view; localStorage is the older store.
-  document.cookie = `${viewCookieName(treeId)}=${view}; path=/; max-age=31536000; samesite=lax`;
-  try {
-    window.localStorage.setItem(viewKey(treeId), view);
-  } catch {
-    // Not persisted; the toggle still works for this visit.
-  }
-}
-
-/**
- * List | Graph, remembered per tree. The server reads the cookie and passes
- * `initialView`; without one (older visits) the localStorage value is used.
- */
-function useWorkspaceView(treeId: string, initialView: WorkspaceView | null) {
-  const [view, setViewState] = useState<WorkspaceView>(initialView ?? "list");
-  useEffect(() => {
-    if (initialView) return;
-    try {
-      if (window.localStorage.getItem(viewKey(treeId)) === "graph") {
-        setViewState("graph");
-        persistView(treeId, "graph");
-      }
-    } catch {
-      // Storage can be blocked (private mode); the list view is the fallback.
-    }
-  }, [treeId, initialView]);
-  const setView = useCallback(
-    (next: WorkspaceView) => {
-      setViewState(next);
-      persistView(treeId, next);
-    },
-    [treeId],
-  );
-  return [view, setView] as const;
-}
 
 export interface TreeInitialData {
   tree: TreeDetails;
@@ -127,12 +88,10 @@ export function TreeWorkspace({
   treeId,
   realtime,
   initialData,
-  initialView = null,
 }: {
   treeId: string;
   realtime: RealtimeClientConfig | null;
   initialData?: TreeInitialData;
-  initialView?: WorkspaceView | null;
 }) {
   useSeedTreeCache(treeId, initialData);
   const router = useRouter();
@@ -144,7 +103,8 @@ export function TreeWorkspace({
   const [addLink, setAddLink] = useState<MemberLink | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Member | null>(null);
   const [activityOpen, setActivityOpen] = useState(false);
-  const [view, setView] = useWorkspaceView(treeId, initialView);
+  // A tree always opens in Graph; List lasts only for the visit.
+  const [view, setView] = useState<WorkspaceView>("graph");
   const [treeDialog, setTreeDialog] = useState<"rename" | "delete" | "share" | "shareMenu" | null>(null);
   const [query, setQuery] = useState("");
   const [matchIndex, setMatchIndex] = useState(-1);
