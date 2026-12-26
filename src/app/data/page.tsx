@@ -18,7 +18,9 @@ export default function DataPage() {
           <li>
             Open the tree from <InfoLink href="/dashboard">your trees</InfoLink>. It opens in the Graph view.
           </li>
-          <li>Open the Export menu.</li>
+          <li>
+            Open the <strong>Export tree</strong> menu (on a phone, the ⋮ menu).
+          </li>
           <li>
             Choose <strong>SVG image</strong> (stays sharp at any size, good for printing) or{" "}
             <strong>JPEG image</strong> (easy to share and open anywhere).

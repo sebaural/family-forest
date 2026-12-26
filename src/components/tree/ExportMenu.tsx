@@ -28,7 +28,7 @@ export function useExportActions(exportTree: (format: ExportFormat) => Promise<v
   return { busy, error, run };
 }
 
-/** Header "Export ▾" menu: SVG, JPEG, and PDF for Owners and Editors. */
+/** Header "Export tree ▾" menu: SVG, JPEG, and PDF for Owners and Editors. */
 export function ExportMenu({
   exportTree,
   showPdf,
@@ -47,16 +47,7 @@ export function ExportMenu({
         icon={
           <>
             <DownloadIcon />
-            <span className="max-lg:sr-only">
-              {actions.busy ? (
-                "Exporting…"
-              ) : (
-                <>
-                  Export
-                  <span className="hidden xl:inline">{showPdf ? " (PDF, SVG, JPEG)" : " (SVG, JPEG)"}</span>
-                </>
-              )}
-            </span>
+            <span>{actions.busy ? "Exporting…" : "Export tree"}</span>
             <span aria-hidden className="text-xs opacity-70">
               ▾
             </span>

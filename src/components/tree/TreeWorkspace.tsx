@@ -271,8 +271,8 @@ export function TreeWorkspace({
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] flex-col">
       <header className="shrink-0 space-y-2 border-b border-gray-200 px-4 py-2.5 dark:border-gray-800">
-        {/* Phones: name, then search + view toggle + menu. Desktop: one toolbar row. */}
-        <div className="flex items-center gap-3">
+        {/* Phones: name, then search + view toggle + menu. Desktop: one toolbar row; the buttons wrap below when they don't fit. */}
+        <div className="flex items-center gap-3 md:flex-wrap">
           <div className="min-w-0 md:max-w-[8rem] lg:max-w-[12rem] xl:max-w-[16rem]">
             <h1 className="truncate text-base font-semibold md:text-lg" title={name}>
               {name}
