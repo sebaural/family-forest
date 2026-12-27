@@ -18,7 +18,7 @@ import {
 import { getPlanLimits } from "@/lib/plan-limits";
 import { broadcastTreeEvent } from "@/lib/realtime";
 import { assertTreeAccess } from "@/server/access";
-import { ensureCollaboratorMember } from "@/server/collaborator-member";
+import { ensureCollaboratorMember, PROFILE_DETAILS_SELECT } from "@/server/collaborator-member";
 import { linkedGenders } from "@/server/linked-gender";
 import { protectedProcedure, router } from "@/server/trpc";
 
@@ -168,7 +168,7 @@ export const invitationsRouter = router({
             invitedBy: { select: { name: true, email: true } },
           },
         }),
-        db.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true, name: true } }),
+        db.user.findUniqueOrThrow({ where: { id: userId }, select: { id: true, email: true, name: true, ...PROFILE_DETAILS_SELECT } }),
       ]);
       if (!invitation || invitation.id !== verified.claims.invitationId) {
         throw new TRPCError({ code: "NOT_FOUND", message: "This invitation is no longer valid" });
@@ -238,7 +238,7 @@ export const invitationsRouter = router({
           : await ensureCollaboratorMember(
               tx,
               invitation.treeId,
-              { id: userId, name: user.name, email: user.email },
+              user,
               existing?.role ?? invitation.role,
             );
         return { joined: !existing, memberAdded, pendingApproval };

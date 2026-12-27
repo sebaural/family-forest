@@ -12,13 +12,15 @@ export default function PrivacyPage() {
   return (
     <InfoPage
       title="Privacy Policy"
-      updated="December 24, 2026"
+      updated="December 26, 2026"
       intro="Family history is personal. This page explains what FamilyForest stores, why, who can see it, and how you can remove it."
     >
       <InfoSection title="What we store">
         <InfoList>
           <li>
-            <strong>Your account:</strong> your name, email address, profile picture and notification settings. If
+            <strong>Your account:</strong> your name, email address, profile picture and notification settings, plus
+            your date of birth, gender, birthplace and bio if you add them. Your profile details also appear on your
+            own person in the trees you belong to, where others with access can see them. If
             you use a password, we store only a scrambled (hashed) version. If you sign in with Google, we store
             the sign-in details Google gives us.
           </li>

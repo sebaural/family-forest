@@ -1,12 +1,14 @@
 "use client";
 
 import { TRPCClientError } from "@trpc/client";
-import { useEffect, useRef, useState } from "react";
+import { format } from "date-fns";
+import { useRef, useState } from "react";
 import { SettingsLoading, SettingsSection } from "@/components/settings/shared";
 import { Spinner } from "@/components/ui/Spinner";
 import { ThemeChoiceField } from "@/components/ui/ThemeToggle";
 import { errorText, inputClass, mutedText, primaryButton, secondaryButton } from "@/components/ui/styles";
 import { UserAvatar } from "@/components/user/UserAvatar";
+import { fromDateInputValue, toDateInputValue } from "@/lib/member-format";
 import { isPhotoContentType, PHOTO_MAX_BYTES } from "@/lib/photo";
 import { getErrorMessage } from "@/lib/trpc-error";
 import { uploadFile } from "@/lib/upload";
@@ -17,8 +19,14 @@ type Me = RouterOutputs["users"]["me"];
 
 function useProfileRefresh() {
   const utils = trpc.useUtils();
-  // The nav and activity entries read these, so they update without a reload.
-  return () => Promise.all([utils.users.me.invalidate(), utils.activity.list.invalidate()]);
+  // The nav, activity entries and trees read these, so they update without a reload.
+  return () =>
+    Promise.all([
+      utils.users.me.invalidate(),
+      utils.activity.list.invalidate(),
+      utils.members.invalidate(),
+      utils.trees.invalidate(),
+    ]);
 }
 
 function AvatarField({ me }: { me: Me }) {
@@ -136,9 +144,21 @@ function AvatarField({ me }: { me: Me }) {
   );
 }
 
-function NameForm({ me }: { me: Me }) {
+type DetailsForm = Record<"name" | "birthDate" | "gender" | "birthPlace" | "bio", string>;
+
+function toDetailsForm(me: Me): DetailsForm {
+  return {
+    name: me.name ?? "",
+    birthDate: toDateInputValue(me.birthDate),
+    gender: me.gender ?? "",
+    birthPlace: me.birthPlace ?? "",
+    bio: me.bio ?? "",
+  };
+}
+
+function DetailsForm({ me }: { me: Me }) {
   const refresh = useProfileRefresh();
-  const [name, setName] = useState(me.name ?? "");
+  const [values, setValues] = useState(() => toDetailsForm(me));
   const [saved, setSaved] = useState(false);
   const update = trpc.users.updateProfile.useMutation({
     onSuccess: async () => {
@@ -146,26 +166,42 @@ function NameForm({ me }: { me: Me }) {
       setSaved(true);
     },
   });
-  useEffect(() => setSaved(false), [name]);
+
+  const current = toDetailsForm(me);
+  const changed = (key: keyof DetailsForm) => values[key].trim() !== current[key].trim();
+  const dirty = (Object.keys(values) as (keyof DetailsForm)[]).some(changed);
+  const field = (key: keyof DetailsForm) => ({
+    value: values[key],
+    onChange: (event: { target: { value: string } }) => {
+      const { value } = event.target;
+      setSaved(false);
+      setValues((old) => ({ ...old, [key]: value }));
+    },
+    className: inputClass,
+  });
 
   return (
     <form
       className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault();
-        update.mutate({ name });
+        // Only what changed is sent, so other edits made in a tree aren't undone.
+        update.mutate({
+          name: changed("name") ? values.name : undefined,
+          birthDate: changed("birthDate")
+            ? values.birthDate
+              ? fromDateInputValue(values.birthDate)
+              : null
+            : undefined,
+          gender: changed("gender") ? (values.gender as "MALE" | "FEMALE" | "") || null : undefined,
+          birthPlace: changed("birthPlace") ? values.birthPlace.trim() || null : undefined,
+          bio: changed("bio") ? values.bio.trim() || null : undefined,
+        });
       }}
     >
       <label className="block space-y-1">
-        <span className="text-sm font-medium">Display name</span>
-        <input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          required
-          maxLength={100}
-          autoComplete="name"
-          className={inputClass}
-        />
+        <span className="text-sm font-medium">Name</span>
+        <input {...field("name")} required maxLength={100} autoComplete="name" />
       </label>
       <label className="block space-y-1">
         <span className="text-sm font-medium">Email</span>
@@ -174,8 +210,30 @@ function NameForm({ me }: { me: Me }) {
           Your email is tied to how you sign in and can&apos;t be changed here.
         </span>
       </label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block space-y-1">
+          <span className="text-sm font-medium">Date of birth</span>
+          <input type="date" {...field("birthDate")} max={format(new Date(), "yyyy-MM-dd")} autoComplete="bday" />
+        </label>
+        <label className="block space-y-1">
+          <span className="text-sm font-medium">Gender</span>
+          <select {...field("gender")}>
+            <option value="">Not set</option>
+            <option value="MALE">Male</option>
+            <option value="FEMALE">Female</option>
+          </select>
+        </label>
+      </div>
+      <label className="block space-y-1">
+        <span className="text-sm font-medium">Birthplace</span>
+        <input {...field("birthPlace")} maxLength={200} />
+      </label>
+      <label className="block space-y-1">
+        <span className="text-sm font-medium">Bio</span>
+        <textarea {...field("bio")} rows={4} maxLength={2000} />
+      </label>
       <div className="flex items-center gap-3">
-        <button type="submit" disabled={update.isPending || name.trim() === (me.name ?? "")} className={primaryButton}>
+        <button type="submit" disabled={update.isPending || !dirty} className={primaryButton}>
           {update.isPending && <Spinner />}
           Save
         </button>
@@ -203,8 +261,11 @@ export function ProfileSettings() {
       >
         <AvatarField me={me.data} />
       </SettingsSection>
-      <SettingsSection legend="Profile">
-        <NameForm me={me.data} />
+      <SettingsSection
+        legend="Profile"
+        description="Saved to your profile and to your own person in the family trees you belong to, where relatives can see it."
+      >
+        <DetailsForm me={me.data} />
       </SettingsSection>
       <SettingsSection legend="Appearance" description="System follows your device's light or dark setting.">
         <ThemeChoiceField />

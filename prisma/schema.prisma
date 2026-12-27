@@ -19,6 +19,11 @@ model User {
   image         String?
   password      String? // null for OAuth users
   avatarUrl     String? // uploaded profile picture (R2); falls back to the OAuth image
+  // Edited in Settings; saving also updates the user's linked members (Member.userId).
+  birthDate     DateTime?
+  birthPlace    String?
+  bio           String?   @db.Text
+  gender        Gender?
   role          UserRole  @default(USER)
 
   digestEnabled        Boolean  @default(true)

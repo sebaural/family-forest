@@ -5,7 +5,7 @@ import { userPictureOrDefault } from "@/lib/user-picture";
 import { sendAccessApprovedEmail } from "@/lib/email";
 import { broadcastTreeEvent } from "@/lib/realtime";
 import { assertTreeAccess } from "@/server/access";
-import { ensureCollaboratorMember } from "@/server/collaborator-member";
+import { ensureCollaboratorMember, PROFILE_DETAILS_SELECT } from "@/server/collaborator-member";
 import { linkedGenders } from "@/server/linked-gender";
 import { protectedProcedure, router } from "@/server/trpc";
 
@@ -85,7 +85,7 @@ export const approvalsRouter = router({
           approvedAt: true,
           role: true,
           tree: { select: { name: true } },
-          user: { select: { id: true, name: true, email: true } },
+          user: { select: { id: true, name: true, email: true, ...PROFILE_DETAILS_SELECT } },
         },
       });
       if (!pending || pending.approvedAt) {

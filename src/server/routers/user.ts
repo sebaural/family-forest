@@ -11,7 +11,14 @@ import { getPlan, PLAN_LIMITS } from "@/lib/plan-limits";
 import { avatarPrefix, createPhotoUploadUrl, deletePhotoByUrl } from "@/lib/r2";
 import { broadcastTreeEvent } from "@/lib/realtime";
 import { deleteUserCompletely } from "@/server/account-delete";
-import { getAccountStatus } from "@/server/account-status";
+import { getAccountStatus, isReadOnly } from "@/server/account-status";
+import { actorLabel, logActivity, memberLabel } from "@/server/activity";
+import {
+  ownMembersWhere,
+  PROFILE_DETAILS_SELECT,
+  splitDisplayName,
+  type ProfileDetails,
+} from "@/server/collaborator-member";
 import { optimiseAvatar } from "@/server/photo-optimise";
 import { linkedGenders } from "@/server/linked-gender";
 import { protectedProcedure, router } from "@/server/trpc";
@@ -23,6 +30,7 @@ const profileSelect = {
   email: true,
   image: true,
   avatarUrl: true,
+  ...PROFILE_DETAILS_SELECT,
   password: true,
   digestEnabled: true,
   inviteAcceptedNotify: true,
@@ -30,6 +38,12 @@ const profileSelect = {
   accounts: { select: { provider: true } },
   _count: { select: { trees: true } },
 } as const;
+
+/** A one-word name only sets the first name, so a surname in the tree is kept. */
+function memberName(name: string, email: string) {
+  const { firstName, lastName } = splitDisplayName(name, email);
+  return lastName ? { firstName, lastName } : { firstName };
+}
 
 export const userRouter = router({
   /** The caller's own plan name and its limits. */
@@ -40,14 +54,26 @@ export const userRouter = router({
 
   /** The caller's profile, for the nav, settings and onboarding. */
   me: protectedProcedure.query(async ({ ctx }) => {
-    const user = await db.user.findUniqueOrThrow({
-      where: { id: ctx.session.user.id },
-      select: profileSelect,
-    });
-    const genders = await linkedGenders([user.id]);
+    const userId = ctx.session.user.id;
+    const [user, ownMembers, genders] = await Promise.all([
+      db.user.findUniqueOrThrow({ where: { id: userId }, select: profileSelect }),
+      db.member.findMany({
+        where: ownMembersWhere(userId),
+        select: PROFILE_DETAILS_SELECT,
+        orderBy: { createdAt: "asc" },
+      }),
+      linkedGenders([userId]),
+    ]);
+    // Details not set on the account yet show what their own person in a tree has.
+    const fromTrees = <K extends keyof ProfileDetails>(key: K) =>
+      ownMembers.find((member) => member[key] !== null)?.[key] ?? null;
     const { password, accounts, image, avatarUrl, _count, ...rest } = user;
     return {
       ...rest,
+      birthDate: rest.birthDate ?? fromTrees("birthDate"),
+      birthPlace: rest.birthPlace ?? fromTrees("birthPlace"),
+      bio: rest.bio ?? fromTrees("bio"),
+      gender: rest.gender ?? fromTrees("gender"),
       /** What to show: the uploaded avatar, else the OAuth provider's picture, else a default avatar. */
       avatar: userPictureOrDefault({ avatarUrl, image }, genders.get(user.id)),
       hasUploadedAvatar: avatarUrl !== null,
@@ -83,7 +109,10 @@ export const userRouter = router({
     }),
 
   /**
-   * Saves the display name and/or avatar. A new avatarUrl must be an upload from
+   * Saves the caller's own profile; every account may, whatever its tree roles.
+   * Only the fields sent change, and null clears one. The name and details are
+   * copied to the caller's own (linked) member in each tree they can open, except
+   * locked trees. A new avatarUrl must be an upload from
    * avatarUploadUrl: it's resized to 128 × 128 WebP, and the previous avatar is
    * deleted. avatarUrl: null removes the avatar.
    */
@@ -93,8 +122,19 @@ export const userRouter = router({
         .object({
           name: z.string().trim().min(1, "Enter a name").max(100).optional(),
           avatarUrl: z.url().max(500).nullable().optional(),
+          birthDate: z.iso
+            .datetime()
+            // A day of slack: "today" starts earlier in time zones ahead of UTC.
+            .refine((value) => new Date(value).getTime() <= Date.now() + 86_400_000, {
+              message: "Date of birth can't be in the future",
+            })
+            .nullable()
+            .optional(),
+          birthPlace: z.string().trim().max(200).nullable().optional(),
+          bio: z.string().trim().max(2000).nullable().optional(),
+          gender: z.enum(["MALE", "FEMALE"]).nullable().optional(),
         })
-        .refine((value) => value.name !== undefined || value.avatarUrl !== undefined, {
+        .refine((value) => Object.values(value).some((field) => field !== undefined), {
           message: "Nothing to update",
         }),
     )
@@ -102,7 +142,7 @@ export const userRouter = router({
       const userId = ctx.session.user.id;
       const current = await db.user.findUniqueOrThrow({
         where: { id: userId },
-        select: { avatarUrl: true },
+        select: { avatarUrl: true, email: true },
       });
 
       let avatarUrl: string | null | undefined;
@@ -122,10 +162,39 @@ export const userRouter = router({
         }
       }
 
-      await db.user.update({
-        where: { id: userId },
-        data: { name: input.name, avatarUrl },
+      const details = {
+        birthDate: input.birthDate && new Date(input.birthDate),
+        // An emptied text field clears it.
+        birthPlace: input.birthPlace === undefined ? undefined : input.birthPlace || null,
+        bio: input.bio === undefined ? undefined : input.bio || null,
+        gender: input.gender,
+      };
+      const memberData = { ...details, ...(input.name !== undefined && memberName(input.name, current.email)) };
+      const syncMembers = Object.values(memberData).some((field) => field !== undefined);
+      const ownMembers = syncMembers
+        ? await db.member.findMany({
+            where: ownMembersWhere(userId),
+            select: { id: true, treeId: true, tree: { select: { ownerId: true } } },
+          })
+        : [];
+      // A tree whose owner's free year is over is read-only for everyone.
+      const locked = await Promise.all(ownMembers.map(({ tree }) => isReadOnly(tree.ownerId)));
+      const toUpdate = ownMembers.filter((_, index) => !locked[index]);
+      const actor = toUpdate.length ? await actorLabel(userId) : "";
+
+      await db.$transaction(async (tx) => {
+        await tx.user.update({ where: { id: userId }, data: { name: input.name, avatarUrl, ...details } });
+        for (const { id, treeId } of toUpdate) {
+          const member = await tx.member.update({ where: { id }, data: memberData });
+          await logActivity(tx, {
+            treeId,
+            actorId: userId,
+            action: "MEMBER_UPDATED",
+            description: `${actor} updated their own details (${memberLabel(member)})`,
+          });
+        }
       });
+      await Promise.all(toUpdate.map(({ treeId }) => broadcastTreeEvent(treeId, "members_changed")));
       if (avatarUrl !== undefined && current.avatarUrl && current.avatarUrl !== avatarUrl) {
         await deletePhotoByUrl(current.avatarUrl);
       }
