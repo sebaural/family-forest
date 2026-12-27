@@ -52,40 +52,44 @@ export const treesRouter = router({
 
   get: protectedProcedure.input(z.object({ treeId })).query(async ({ ctx, input }) => {
     const { ownerId, role } = await assertTreeAccess(input.treeId, ctx.session.user.id);
-    // The member cap follows the tree owner's plan, not the caller's.
-    const [tree, limits] = await Promise.all([
+    // The database is a slow round trip away, so everything runs side by side. Separate
+    // queries rather than one nested include: Prisma loads included relations one by one.
+    const [tree, members, { collaborators, genders }, limits, ownerMemberCount, locked] = await Promise.all([
       db.familyTree.findUniqueOrThrow({
         where: { id: input.treeId },
-        include: {
-          owner: { select: PUBLIC_USER_SELECT },
-          members: {
-            select: { id: true, firstName: true, lastName: true },
-            orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-          },
-          collaborators: {
-            where: { approvedAt: { not: null } },
-            select: {
-              role: true,
-              createdAt: true,
-              user: { select: PUBLIC_USER_SELECT },
-            },
-          },
-        },
+        include: { owner: { select: PUBLIC_USER_SELECT } },
       }),
+      db.member.findMany({
+        where: { treeId: input.treeId },
+        select: { id: true, firstName: true, lastName: true },
+        orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+      }),
+      db.treeCollaborator
+        .findMany({
+          where: { treeId: input.treeId, approvedAt: { not: null } },
+          select: {
+            role: true,
+            createdAt: true,
+            user: { select: PUBLIC_USER_SELECT },
+          },
+        })
+        .then(async (collaborators) => ({
+          collaborators,
+          genders: await linkedGenders([ownerId, ...collaborators.map((c) => c.user.id)]),
+        })),
+      // The member cap follows the tree owner's plan, not the caller's.
       getPlanLimits(ownerId),
-    ]);
-    // The member cap counts every tree the owner has; a read-only owner locks the tree.
-    const [ownerMemberCount, locked] = await Promise.all([
+      // The member cap counts every tree the owner has; a read-only owner locks the tree.
       db.member.count({ where: { tree: { ownerId } } }),
       isReadOnly(ownerId),
     ]);
-    const genders = await linkedGenders([tree.owner.id, ...tree.collaborators.map((c) => c.user.id)]);
     return {
       ...tree,
+      members,
       ownerMemberCount,
       locked,
       owner: toPublicUser(tree.owner, genders.get(tree.owner.id)),
-      collaborators: tree.collaborators.map((c) => ({ ...c, user: toPublicUser(c.user, genders.get(c.user.id)) })),
+      collaborators: collaborators.map((c) => ({ ...c, user: toPublicUser(c.user, genders.get(c.user.id)) })),
       role,
       memberLimit: limits.members,
       collaboratorLimit: limits.collaborators,

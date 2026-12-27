@@ -13,13 +13,14 @@ const LINKS: { href: Route; label: string }[] = [
   { href: "/settings/danger", label: "Danger zone" },
 ];
 
-export function SettingsNav() {
+export function SettingsNav({ showApprovals }: { showApprovals: boolean }) {
   const pathname = usePathname();
-  const waiting = trpc.approvals.count.useQuery().data ?? 0;
+  const waiting = trpc.approvals.count.useQuery(undefined, { enabled: showApprovals }).data ?? 0;
+  const links = showApprovals ? LINKS : LINKS.filter((link) => link.href !== "/settings/approvals");
   return (
     <nav aria-label="Settings">
       <ul className="flex gap-1 overflow-x-auto sm:flex-col">
-        {LINKS.map((link) => {
+        {links.map((link) => {
           const active = pathname === link.href;
           return (
             <li key={link.href}>
