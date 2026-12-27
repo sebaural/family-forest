@@ -461,6 +461,8 @@ export function TreeCanvas({
           nodeColor="var(--card-border)"
           nodeBorderRadius={6}
           maskColor="rgb(120 120 120 / 0.15)"
+          // 30% smaller than the default 200×150; React Flow scales the map to this.
+          style={{ width: 140, height: 105 }}
           className="!rounded-lg !border !border-[color:var(--card-border)] max-md:!hidden"
         />
       </ReactFlow>
