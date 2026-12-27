@@ -15,6 +15,7 @@ import type { ExportFormat } from "@/components/tree-canvas/tree-export";
 import { ExportMenu, useExportActions } from "@/components/tree/ExportMenu";
 import { MemberDetailBody, MemberDetailPanel } from "@/components/tree/MemberDetailPanel";
 import { MemberList } from "@/components/tree/MemberList";
+import { TreeCanvasLoading, TreeLoading } from "@/components/tree/TreeLoading";
 import { GraphIcon, ListIcon, TreeSearch, ViewOptionsMenu } from "@/components/tree/TreeToolbar";
 import { DeleteTreeDialog, RenameTreeDialog } from "@/components/trees/TreeDialogs";
 import { Dialog } from "@/components/ui/Dialog";
@@ -37,9 +38,7 @@ import type { Member, Relationship, RouterOutputs, TreeDetails } from "@/trpc/ty
 // React Flow, dagre and the export code load only when the Graph view is shown.
 const TreeGraph = dynamic(() => import("@/components/tree-canvas/TreeCanvas"), {
   ssr: false,
-  loading: () => (
-    <p className={`flex flex-1 items-center justify-center p-6 ${mutedText}`}>Loading tree…</p>
-  ),
+  loading: () => <TreeCanvasLoading />,
 });
 
 export interface TreeInitialData {
@@ -153,7 +152,7 @@ export function TreeWorkspace({
     );
   }
   if (!tree.data) {
-    return <p className={`px-4 py-8 ${mutedText}`}>Loading tree…</p>;
+    return <TreeLoading />;
   }
 
   const { name, role, memberLimit, photoUploadsEnabled, locked, ownerMemberCount } = tree.data;
