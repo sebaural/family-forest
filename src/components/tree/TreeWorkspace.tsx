@@ -4,6 +4,8 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityPanel } from "@/components/activity/ActivityPanel";
+import { useDemo } from "@/components/demo/demo-context";
+import { DemoNotice, DemoShareDialog } from "@/components/demo/DemoSignUp";
 import { DeleteMemberDialog } from "@/components/members/DeleteMemberDialog";
 import { MemberPanel, type MemberLink } from "@/components/members/MemberPanel";
 import { PlanLimitBanner } from "@/components/PlanLimitBanner";
@@ -94,6 +96,7 @@ export function TreeWorkspace({
 }) {
   useSeedTreeCache(treeId, initialData);
   const router = useRouter();
+  const demo = useDemo();
   const tree = trpc.trees.get.useQuery({ treeId });
   const { members, isLoading, isLoadingMore, error, refetch } = useTreeMembers(treeId);
 
@@ -107,7 +110,7 @@ export function TreeWorkspace({
   const [treeDialog, setTreeDialog] = useState<"rename" | "delete" | "share" | "shareMenu" | null>(null);
   const [query, setQuery] = useState("");
   const [matchIndex, setMatchIndex] = useState(-1);
-  const [viewOptions, setViewOptions] = useStoredState(viewOptionsKey(treeId), parseOptions);
+  const [viewOptions, setViewOptions] = useStoredState(demo ? null : viewOptionsKey(treeId), parseOptions);
   const [sheetSnap, setSheetSnap] = useState<SheetSnap | null>(null);
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const canvasApi = useRef<CanvasApi | null>(null);
@@ -237,7 +240,7 @@ export function TreeWorkspace({
     ...(isOwner
       ? [
           { label: "Rename tree", separatorBefore: true, onSelect: () => setTreeDialog("rename") },
-          { label: "Delete tree", danger: true, onSelect: () => setTreeDialog("delete") },
+          ...(demo ? [] : [{ label: "Delete tree", danger: true, onSelect: () => setTreeDialog("delete") }]),
         ]
       : []),
   ];
@@ -293,15 +296,22 @@ export function TreeWorkspace({
             )}
             {viewToggle}
             {addMemberButton}
-            <ShareMenuButton
-              treeId={treeId}
-              treeName={name}
-              onInvite={() => setTreeDialog("share")}
-              buttonClassName={toolButton}
-            >
-              <ShareIcon />
-              <span className="max-lg:sr-only">Share</span>
-            </ShareMenuButton>
+            {demo ? (
+              <button type="button" onClick={() => setTreeDialog("shareMenu")} className={toolButton} title="Share">
+                <ShareIcon />
+                <span className="max-lg:sr-only">Share</span>
+              </button>
+            ) : (
+              <ShareMenuButton
+                treeId={treeId}
+                treeName={name}
+                onInvite={() => setTreeDialog("share")}
+                buttonClassName={toolButton}
+              >
+                <ShareIcon />
+                <span className="max-lg:sr-only">Share</span>
+              </ShareMenuButton>
+            )}
             {isOwner && (
               <button type="button" onClick={() => setActivityOpen(true)} className={toolButton} title="Activity">
                 <ActivityIcon />
@@ -314,7 +324,7 @@ export function TreeWorkspace({
                 label="Tree actions"
                 items={[
                   { label: "Rename tree", onSelect: () => setTreeDialog("rename") },
-                  { label: "Delete tree", danger: true, onSelect: () => setTreeDialog("delete") },
+                  ...(demo ? [] : [{ label: "Delete tree", danger: true, onSelect: () => setTreeDialog("delete") }]),
                 ]}
               />
             )}
@@ -343,6 +353,7 @@ export function TreeWorkspace({
           </p>
         )}
       </header>
+      {demo && <DemoNotice />}
       {locked && (
         <p
           role="status"
@@ -514,18 +525,24 @@ export function TreeWorkspace({
         />
       )}
 
-      <ShareSheet
-        treeId={treeId}
-        treeName={name}
-        open={treeDialog === "shareMenu"}
-        onClose={() => setTreeDialog(null)}
-        onInvite={() => setTreeDialog("share")}
-      />
-      <ShareDialog
-        tree={tree.data}
-        open={treeDialog === "share"}
-        onClose={() => setTreeDialog(null)}
-      />
+      {demo ? (
+        <DemoShareDialog open={treeDialog === "shareMenu"} onClose={() => setTreeDialog(null)} />
+      ) : (
+        <>
+          <ShareSheet
+            treeId={treeId}
+            treeName={name}
+            open={treeDialog === "shareMenu"}
+            onClose={() => setTreeDialog(null)}
+            onInvite={() => setTreeDialog("share")}
+          />
+          <ShareDialog
+            tree={tree.data}
+            open={treeDialog === "share"}
+            onClose={() => setTreeDialog(null)}
+          />
+        </>
+      )}
 
       {isOwner && (
         <>

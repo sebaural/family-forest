@@ -84,9 +84,9 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
                 <span className="text-xs font-normal text-emerald-100">Free for your first year</span>
               )}
             </Link>
-            <button type="button" disabled className={`${secondaryButton} px-6 py-3.5 text-base`}>
-              Try live demo ⚡ <SoonBadge />
-            </button>
+            <Link href="/demo" className={`${secondaryButton} px-6 py-3.5 text-base`}>
+              Try live demo ⚡
+            </Link>
           </div>
           <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600 dark:text-gray-400">
             {["Private by invitation", "Light & dark themes", "Invite unlimited viewers"].map((item) => (

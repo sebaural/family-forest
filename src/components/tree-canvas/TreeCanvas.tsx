@@ -26,6 +26,7 @@ import { RelationshipEdge } from "@/components/tree-canvas/RelationshipEdge";
 import { exportTree, type ExportFormat, type TreeExportInfo } from "@/components/tree-canvas/tree-export";
 import { errorText, mutedText, secondaryButton } from "@/components/ui/styles";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useDemo } from "@/components/demo/demo-context";
 import { useStoredState } from "@/hooks/useStoredState";
 import {
   useTreeGraph,
@@ -101,7 +102,8 @@ export function TreeCanvas({
   apiRef,
   ...menuActions
 }: TreeCanvasProps) {
-  const [collapsedList, setCollapsedList] = useStoredState(collapsedKey(treeId), parseCollapsed);
+  const demo = useDemo();
+  const [collapsedList, setCollapsedList] = useStoredState(demo ? null : collapsedKey(treeId), parseCollapsed);
   const collapsed = useMemo(() => new Set(collapsedList), [collapsedList]);
   const graph = useTreeGraph(treeId, collapsed);
   const { fitView, zoomIn, zoomOut, setCenter, getNode, getZoom } = useReactFlow();

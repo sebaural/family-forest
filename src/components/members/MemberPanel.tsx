@@ -5,6 +5,7 @@ import { useId, useMemo, useState } from "react";
 import { useForm, type FieldError } from "react-hook-form";
 import { z } from "zod";
 import { format } from "date-fns";
+import { useDemo } from "@/components/demo/demo-context";
 import { MemberAccessRole } from "@/components/members/MemberAccessRole";
 import { PhotoField } from "@/components/members/PhotoField";
 import { MemberRelationships } from "@/components/relationships/MemberRelationships";
@@ -177,6 +178,7 @@ export function MemberPanel({
   hideTitle = false,
 }: MemberPanelProps) {
   const utils = trpc.useUtils();
+  const demo = useDemo();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   // "Add spouse / partner" lets the user pick which of the two.
@@ -334,6 +336,12 @@ export function MemberPanel({
     </div>
   );
 
+  const saveErrorMessage = saveError && (
+    <p role="alert" className={errorText}>
+      {getErrorMessage(saveError)}
+    </p>
+  );
+
   return (
     <div className="mx-auto w-full max-w-2xl space-y-8">
       {member && !hideTitle && (
@@ -414,6 +422,7 @@ export function MemberPanel({
                 {getErrorMessage(linkSelf.error)}
               </p>
             )}
+            {demo && <p className={mutedText}>In your own tree you can add a photo here.</p>}
             {(photoUploadsEnabled || photoUrl) && (
               <PhotoField
                 treeId={treeId}
@@ -481,13 +490,7 @@ export function MemberPanel({
             </Field>
           </fieldset>
 
-          {saveError && (
-            <p role="alert" className={errorText}>
-              {getErrorMessage(saveError)}
-            </p>
-          )}
-
-          {member && actions}
+          {!member && saveErrorMessage}
         </form>
       )}
 
@@ -563,6 +566,14 @@ export function MemberPanel({
           canAdd
           canRemove={canEdit}
         />
+      )}
+
+      {/* Outside the form, below the relationships; the button submits it by id. */}
+      {member && canEdit && (
+        <div className="space-y-4">
+          {saveErrorMessage}
+          {actions}
+        </div>
       )}
 
       {member && canEdit && (
