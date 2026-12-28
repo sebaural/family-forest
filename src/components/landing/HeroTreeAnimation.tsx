@@ -65,7 +65,7 @@ export function HeroTreeAnimation() {
     <figure className="relative">
       <div
         aria-hidden="true"
-        className="ff-hero relative overflow-hidden rounded-[2px] border border-[rgb(76,88,106)] bg-[var(--canvas)] shadow-xl dark:shadow-emerald-950/40"
+        className="ff-hero relative flex h-full flex-col overflow-hidden rounded-[2px] border border-[rgb(76,88,106)] bg-[var(--canvas)] shadow-xl dark:shadow-emerald-950/40"
       >
         {/* Title bar and toolbar */}
         <div className="flex items-center justify-between border-b border-gray-200 bg-[var(--background)] px-3 py-2 dark:border-gray-800">
@@ -77,7 +77,7 @@ export function HeroTreeAnimation() {
 
         {/* Canvas */}
         <div
-          className="relative aspect-[8/7] w-full sm:aspect-[4/3]"
+          className="relative aspect-[8/7] w-full grow sm:aspect-[4/3]"
           style={{
             backgroundImage: "radial-gradient(var(--canvas-dots) 1px, transparent 1px)",
             backgroundSize: "14px 14px",

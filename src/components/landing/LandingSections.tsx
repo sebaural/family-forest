@@ -65,12 +65,9 @@ function IconBox({ children }: { children: React.ReactNode }) {
 export function Hero({ signedIn }: { signedIn: boolean }) {
   return (
     <section className="relative overflow-hidden border-b border-gray-200 dark:border-gray-800">
-      <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-4 py-4 md:grid-cols-2 md:gap-12 md:py-8">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-            ✨ New: share your tree with a join link
-          </span>
-          <h1 className="mt-5 text-4xl font-bold tracking-tight sm:text-5xl">
+      <div className="relative mx-auto grid max-w-6xl gap-6 px-4 py-4 md:grid-cols-2 md:gap-12 md:py-8">
+        <div className="md:flex md:flex-col md:justify-between">
+          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:-mt-1.5">
             Start your family tree in minutes. Uncover the stories behind every name.
           </h1>
           <p className="mt-5 max-w-lg text-lg text-gray-600 dark:text-gray-400">
