@@ -9,7 +9,7 @@ import type { Edge, Kinship, SubjectView } from "@/lib/relationship-rules";
 
 type Named = { id: string; firstName: string; lastName: string; gender?: "MALE" | "FEMALE" | null };
 
-/** Each member's spouses and partners; Kinship only tracks parents and children. */
+/** Each member's current spouses and partners, not ex-spouses; Kinship only tracks parents and children. */
 export function buildCouples(edges: readonly Edge[]): Map<string, Set<string>> {
   const couples = new Map<string, Set<string>>();
   const add = (a: string, b: string) => {
@@ -18,7 +18,7 @@ export function buildCouples(edges: readonly Edge[]): Map<string, Set<string>> {
     else couples.set(a, new Set([b]));
   };
   for (const edge of edges) {
-    if (edge.type === "PARENT_CHILD") continue;
+    if (edge.type === "PARENT_CHILD" || edge.type === "DIVORCED") continue;
     add(edge.fromId, edge.toId);
     add(edge.toId, edge.fromId);
   }

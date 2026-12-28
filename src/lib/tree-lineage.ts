@@ -6,7 +6,7 @@ export interface Lineage {
 }
 
 interface Link {
-  type: "PARENT_CHILD" | "SPOUSE" | "PARTNER";
+  type: "PARENT_CHILD" | "SPOUSE" | "PARTNER" | "DIVORCED";
   fromId: string;
   toId: string;
 }

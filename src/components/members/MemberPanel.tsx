@@ -148,6 +148,7 @@ const LINK_TEXT: Record<MemberLinkKind, string> = {
   CHILD: "child",
   SPOUSE: "spouse",
   PARTNER: "partner",
+  DIVORCED: "ex-spouse",
 };
 
 interface MemberPanelProps {
@@ -181,9 +182,9 @@ export function MemberPanel({
   const demo = useDemo();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  // "Add spouse / partner" lets the user pick which of the two.
+  // "Add spouse / partner" lets the user pick which, ex-spouse included.
   const [linkAs, setLinkAs] = useState<MemberLinkKind | undefined>(link?.as);
-  const couple = linkAs === "SPOUSE" || linkAs === "PARTNER";
+  const couple = linkAs === "SPOUSE" || linkAs === "PARTNER" || linkAs === "DIVORCED";
   const [pending, setPending] = useState<PendingLink[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const formId = useId();
@@ -372,6 +373,7 @@ export function MemberPanel({
                   >
                     <option value="SPOUSE">spouse</option>
                     <option value="PARTNER">partner</option>
+                    <option value="DIVORCED">ex-spouse (divorced)</option>
                   </select>
                   <span>of {memberFullName(link.member)}</span>
                 </label>

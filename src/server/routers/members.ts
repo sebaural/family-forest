@@ -116,7 +116,7 @@ export const membersRouter = router({
             z.object({
               memberId: z.cuid(),
               /** What the new member is to memberId. */
-              as: z.enum(["PARENT", "CHILD", "SPOUSE", "PARTNER"]),
+              as: z.enum(["PARENT", "CHILD", "SPOUSE", "PARTNER", "DIVORCED"]),
             }),
           )
           .max(MAX_LINKS)

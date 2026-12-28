@@ -4,20 +4,21 @@ import { useMemo, useState } from "react";
 import { RelationshipDialog } from "@/components/relationships/RelationshipDialog";
 import { errorText, mutedText, secondaryButton } from "@/components/ui/styles";
 import { memberFullName } from "@/lib/member-format";
+import { COUPLE_KINDS, type CoupleKind } from "@/lib/relationship-kind";
 import { buildKinship, linkOptions, subjectView } from "@/lib/relationship-rules";
 import { getErrorMessage } from "@/lib/trpc-error";
 import { trpc } from "@/trpc/client";
 import type { Member, Relationship } from "@/trpc/types";
 
+const COUPLE_LABEL: Record<CoupleKind, string> = {
+  SPOUSE: "Married to",
+  PARTNER: "Partner of",
+  DIVORCED: "Divorced from",
+};
+
 function relationshipLabel(relationship: Relationship, memberId: string): string {
-  switch (relationship.type) {
-    case "PARENT_CHILD":
-      return relationship.fromId === memberId ? "Parent of" : "Child of";
-    case "SPOUSE":
-      return "Married to";
-    case "PARTNER":
-      return "Partner of";
-  }
+  if (relationship.type !== "PARENT_CHILD") return COUPLE_LABEL[relationship.type];
+  return relationship.fromId === memberId ? "Parent of" : "Child of";
 }
 
 interface MemberRelationshipsProps {
@@ -26,7 +27,7 @@ interface MemberRelationshipsProps {
   members: Member[];
   /** Anyone with access may add relationships (viewers included). */
   canAdd: boolean;
-  /** Removing one stays with owners and editors. */
+  /** Changing or removing one stays with owners and editors. */
   canRemove: boolean;
 }
 
@@ -40,12 +41,12 @@ export function MemberRelationships({
   const [dialogOpen, setDialogOpen] = useState(false);
   const utils = trpc.useUtils();
   const relationships = trpc.relationships.list.useQuery({ treeId });
-  const removeRelationship = trpc.relationships.remove.useMutation({
-    onSuccess: () => {
-      void utils.relationships.list.invalidate({ treeId });
-      void utils.activity.list.invalidate({ treeId });
-    },
-  });
+  const onSuccess = () => {
+    void utils.relationships.list.invalidate({ treeId });
+    void utils.activity.list.invalidate({ treeId });
+  };
+  const removeRelationship = trpc.relationships.remove.useMutation({ onSuccess });
+  const setType = trpc.relationships.setType.useMutation({ onSuccess });
 
   const own = (relationships.data ?? []).filter(
     (relationship) => relationship.fromId === member.id || relationship.toId === member.id,
@@ -94,6 +95,11 @@ export function MemberRelationships({
       {relationships.data && own.length === 0 && (
         <p className={mutedText}>No relationships yet.</p>
       )}
+      {setType.error && (
+        <p role="alert" className={errorText}>
+          {getErrorMessage(setType.error)}
+        </p>
+      )}
       {removeRelationship.error && (
         <p role="alert" className={errorText}>
           {getErrorMessage(removeRelationship.error)}
@@ -110,7 +116,28 @@ export function MemberRelationships({
               className="flex items-center justify-between gap-3 rounded px-2 py-1 text-sm hover:bg-gray-50 dark:hover:bg-gray-900"
             >
               <span className="min-w-0 truncate">
-                <span className={mutedText}>{relationshipLabel(relationship, member.id)}</span>{" "}
+                {canRemove && relationship.type !== "PARENT_CHILD" ? (
+                  <select
+                    aria-label={`Relationship with ${other ? memberFullName(other) : "this member"}`}
+                    value={relationship.type}
+                    disabled={setType.isPending}
+                    onChange={(event) =>
+                      setType.mutate({
+                        relationshipId: relationship.id,
+                        type: event.target.value as CoupleKind,
+                      })
+                    }
+                    className="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-sm text-gray-600 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
+                  >
+                    {COUPLE_KINDS.map((kind) => (
+                      <option key={kind} value={kind}>
+                        {COUPLE_LABEL[kind]}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className={mutedText}>{relationshipLabel(relationship, member.id)}</span>
+                )}{" "}
                 {other ? memberFullName(other) : "Loading…"}
               </span>
               {canRemove && (

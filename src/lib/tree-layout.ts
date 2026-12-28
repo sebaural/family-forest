@@ -28,6 +28,7 @@ const UNKNOWN_PERSON: LayoutPerson = { gender: null, birthTime: null };
  * alone, a generation away from their spouse.
  * Then each row is ordered by `orderRows`: siblings stay together, and a spouse
  * who married in sits beside them, husbands on the left and wives on the right.
+ * Arched `coupleEdges` (see `isArched`) give way to spouses for the place next to someone.
  */
 export function applyDagreLayout<N extends Node>(
   nodes: N[],
@@ -119,6 +120,8 @@ interface Block {
  *    wife to its right end, so no spouse sits between siblings;
  *  - when both spouses have parents in the tree, the husband's family block goes
  *    directly left of the wife's, him at its right end and her at its left end;
+ *  - someone with both a spouse and a partner or ex-spouse has the spouse next to
+ *    them, and the other further out (their lines pass over the cards, spouse lines don't);
  *  - siblings are otherwise in birth order.
  * Then people with no parents in the tree move as close above their children as
  * the row allows.
@@ -126,10 +129,16 @@ interface Block {
 function orderRows(
   centres: Map<string, { x: number; y: number }>,
   hierarchyEdges: Edge[],
-  couples: Edge[],
+  coupleEdges: Edge[],
   personOf: (id: string) => LayoutPerson,
   step: number,
 ) {
+  // Spouses first, so they get the place next to someone before partners and ex-spouses do.
+  const isArch = (edge: Edge) => isArched(edge.type);
+  const couples = [...coupleEdges.filter((edge) => !isArch(edge)), ...coupleEdges.filter(isArch)];
+  const archedPairs = new Set(
+    couples.filter(isArch).flatMap(({ source, target }) => [`${source}|${target}`, `${target}|${source}`]),
+  );
   const parentsOf = new Map<string, string[]>();
   const childrenOf = new Map<string, string[]>();
   for (const edge of hierarchyEdges) {
@@ -157,7 +166,8 @@ function orderRows(
     const spousesInRow = (id: string) => (spousesOf.get(id) ?? []).filter((other) => inRow.has(other));
 
     // Who married in, and to whom ("host"): first to a spouse from the family,
-    // then, for couples where neither has parents, to the leftmost of the two.
+    // then, for couples where neither has parents, to the leftmost of the two
+    // (or to the one who has both a spouse and a partner or ex-spouse, who belongs between them).
     const hostOf = new Map<string, string>();
     const hosting = new Set<string>();
     for (const id of row) {
@@ -168,7 +178,11 @@ function orderRows(
         hosting.add(host);
       }
     }
-    for (const id of row) {
+    const hasBoth = (id: string) => {
+      const arched = spousesInRow(id).filter((other) => archedPairs.has(`${id}|${other}`)).length;
+      return arched > 0 && arched < spousesInRow(id).length;
+    };
+    for (const id of [...row.filter(hasBoth), ...row.filter((other) => !hasBoth(other))]) {
       if (hasParents(id) || hostOf.has(id)) continue;
       for (const other of spousesInRow(id)) {
         if (!hasParents(other) && !hostOf.has(other) && !hosting.has(other) && other !== id) {
@@ -185,8 +199,13 @@ function orderRows(
     for (const id of row) {
       if (hostOf.has(id)) continue;
       const joined = row.filter((other) => hostOf.get(other) === id);
-      const left = joined.filter((other) => personOf(other).gender === "MALE");
-      const right = joined.filter((other) => personOf(other).gender !== "MALE");
+      const distance = (other: string) => (archedPairs.has(`${id}|${other}`) ? 1 : 0);
+      const left = joined
+        .filter((other) => personOf(other).gender === "MALE")
+        .sort((a, b) => distance(b) - distance(a));
+      const right = joined
+        .filter((other) => personOf(other).gender !== "MALE")
+        .sort((a, b) => distance(a) - distance(b));
       const unit: Unit = {
         ids: [...left, id, ...right],
         edge: left.length && !right.length ? 0 : right.length && !left.length ? 2 : 1,
@@ -240,6 +259,19 @@ function orderRows(
       wife.prev = husband;
       husband.rightPin = aIsHusband ? unitA : unitB;
       wife.leftPin = aIsHusband ? unitB : unitA;
+      // Partners and ex-spouses move to the outer side, so they don't sit between the two.
+      if (!isArch(edge)) {
+        const [husbandId, wifeId] = aIsHusband ? [a, b] : [b, a];
+        const moveOut = (unit: Unit, id: string, side: "left" | "right") => {
+          const at = unit.ids.indexOf(id);
+          const inner = side === "left" ? unit.ids.slice(at + 1) : unit.ids.slice(0, at);
+          const moved = inner.filter((other) => archedPairs.has(`${id}|${other}`));
+          const rest = unit.ids.filter((other) => !moved.includes(other));
+          unit.ids = side === "left" ? [...moved.reverse(), ...rest] : [...rest, ...moved.reverse()];
+        };
+        moveOut(husband.rightPin!, husbandId, "left");
+        moveOut(wife.leftPin!, wifeId, "right");
+      }
     }
 
     const rank = (block: Block, unit: Unit) =>
@@ -323,6 +355,70 @@ function orderRows(
   }
 
   finalX.forEach((x, id) => centres.set(id, { x, y: centres.get(id)!.y }));
+}
+
+/** Partner and ex-spouse lines pass over the cards; spouse lines run between them. */
+export const isArched = (type: string | undefined) => type === "PARTNER" || type === "DIVORCED";
+
+/** Arch heights above the cards; the space between rows is DEFAULT_OPTIONS.ranksep. */
+const ARCH_HEIGHTS = [16, 30, 44];
+/** How far from a card's centre an arch meets its top edge: wider arches further in. */
+const ARCH_INSETS = [40, 28, 16];
+const ARCH_RADIUS = 10;
+
+/**
+ * How high each partner or ex-spouse arch goes (0 to 2), so arches over the same cards don't
+ * share a line: the shortest stay lowest, and wider ones pass above them.
+ * Positions are the cards' (any fixed corner); rows are told apart by y.
+ */
+export function archLevels(
+  pairs: { id: string; source: string; target: string }[],
+  positions: Map<string, { x: number; y: number }>,
+): Map<string, number> {
+  const spans = pairs.flatMap(({ id, source, target }) => {
+    const [a, b] = [positions.get(source), positions.get(target)];
+    return a && b ? [{ id, y: a.y, left: Math.min(a.x, b.x), right: Math.max(a.x, b.x) }] : [];
+  });
+  spans.sort((a, b) => a.right - a.left - (b.right - b.left) || a.left - b.left);
+  const levels = new Map<string, number>();
+  spans.forEach((span, index) => {
+    const below = spans
+      .slice(0, index)
+      .filter((other) => other.y === span.y && other.left < span.right && span.left < other.right)
+      .map((other) => levels.get(other.id)!);
+    levels.set(span.id, Math.min(Math.max(-1, ...below) + 1, ARCH_HEIGHTS.length - 1));
+  });
+  return levels;
+}
+
+/**
+ * A partner or ex-spouse line from the top of one card, over whatever is between, to the top
+ * of the other. Takes the cards' top centres; also gives the spot for the ring,
+ * which stays above a gap between cards, clear of the lines from parents.
+ */
+export function coupleArch(
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+  level = 0,
+): { path: string; ringX: number; ringY: number } {
+  const [left, right] = a.x <= b.x ? [a, b] : [b, a];
+  const distance = right.x - left.x;
+  // Cards dragged almost above each other: keep the two ends from crossing.
+  const inset = Math.min(ARCH_INSETS[level], distance / 4);
+  const [x1, x2] = [left.x + inset, right.x - inset];
+  const top = Math.min(left.y, right.y) - ARCH_HEIGHTS[level];
+  const r = Math.min(ARCH_RADIUS, (x2 - x1) / 2);
+  const step = NODE_WIDTH + DEFAULT_OPTIONS.nodesep;
+  const steps = Math.round(distance / step);
+  // An even number of steps puts the middle over a card, so move to the next gap.
+  const overCard = steps > 0 && steps % 2 === 0;
+  return {
+    path:
+      `M ${x1},${left.y} L ${x1},${top + r} Q ${x1},${top} ${x1 + r},${top} ` +
+      `L ${x2 - r},${top} Q ${x2},${top} ${x2},${top + r} L ${x2},${right.y}`,
+    ringX: (x1 + x2) / 2 + (overCard ? step / 2 : 0),
+    ringY: top,
+  };
 }
 
 /** One generation's band on the canvas, in flow coordinates. */

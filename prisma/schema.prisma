@@ -228,6 +228,7 @@ enum RelType {
   PARENT_CHILD
   SPOUSE
   PARTNER
+  DIVORCED
 }
 
 // Status is derived: accepted when acceptedAt is set, expired after expiresAt, otherwise pending.

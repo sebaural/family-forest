@@ -4,7 +4,15 @@ import type { Edge, Node } from "@xyflow/react";
 import { useMemo } from "react";
 import { useTreeMembers } from "@/hooks/useTreeMembers";
 import { formatLifeYears, memberFullName } from "@/lib/member-format";
-import { applyDagreLayout, computeLanes, NODE_HEIGHT, NODE_WIDTH } from "@/lib/tree-layout";
+import type { CoupleKind } from "@/lib/relationship-kind";
+import {
+  applyDagreLayout,
+  archLevels,
+  computeLanes,
+  isArched,
+  NODE_HEIGHT,
+  NODE_WIDTH,
+} from "@/lib/tree-layout";
 import { buildLineage, descendantsOf, type Lineage } from "@/lib/tree-lineage";
 import { trpc } from "@/trpc/client";
 import type { Member, Relationship } from "@/trpc/types";
@@ -30,9 +38,15 @@ export type MemberNodeDecor = {
   onToggleCollapse?: (memberId: string) => void;
 };
 export type MemberNodeType = Node<{ member: Member; generation: number } & MemberNodeDecor, "member">;
-export type CoupleKind = "SPOUSE" | "PARTNER";
 export type RelationshipEdgeType = Edge<
-  { kind: CoupleKind; active?: boolean; dimmed?: boolean; showLabel?: boolean },
+  {
+    kind: CoupleKind;
+    /** How high a partner or ex-spouse line passes over the cards (0 to 2). */
+    level?: number;
+    active?: boolean;
+    dimmed?: boolean;
+    showLabel?: boolean;
+  },
   "relationship"
 >;
 /**
@@ -139,7 +153,7 @@ export function buildTreeGraph(
     })),
     parentEdges,
     undefined,
-    coupleLinks.map((rel) => ({ id: rel.id, source: rel.fromId, target: rel.toId })),
+    coupleLinks.map((rel) => ({ id: rel.id, source: rel.fromId, target: rel.toId, type: rel.type })),
     (id) => {
       const member = memberById.get(id);
       const birthTime = member?.birthDate ? new Date(member.birthDate).getTime() : NaN;
@@ -147,10 +161,28 @@ export function buildTreeGraph(
     },
   );
 
-  // Couples join side to side, on whichever sides face each other after layout.
-  const x = new Map(nodes.map((node) => [node.id, node.position.x]));
+  // Spouses join side to side, on whichever sides face each other after layout;
+  // partners and ex-spouses join over the top of the cards.
+  const positions = new Map(nodes.map((node) => [node.id, node.position]));
+  const levels = archLevels(
+    coupleLinks
+      .filter((rel) => isArched(rel.type))
+      .map((rel) => ({ id: rel.id, source: rel.fromId, target: rel.toId })),
+    positions,
+  );
   const coupleEdges: RelationshipEdgeType[] = coupleLinks.map((rel) => {
-    const leftToRight = (x.get(rel.fromId) ?? 0) <= (x.get(rel.toId) ?? 0);
+    if (isArched(rel.type)) {
+      return {
+        id: rel.id,
+        source: rel.fromId,
+        target: rel.toId,
+        sourceHandle: "top",
+        targetHandle: "top",
+        type: "relationship",
+        data: { kind: rel.type, level: levels.get(rel.id) ?? 0 },
+      };
+    }
+    const leftToRight = (positions.get(rel.fromId)?.x ?? 0) <= (positions.get(rel.toId)?.x ?? 0);
     return {
       id: rel.id,
       source: rel.fromId,

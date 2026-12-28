@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { memberFullName } from "@/lib/member-format";
+import { COUPLE_KINDS } from "@/lib/relationship-kind";
 import { buildKinship, edgeAsKind, kindError, subjectView } from "@/lib/relationship-rules";
 import { CYCLE_ERROR_MESSAGE } from "@/lib/trpc-error";
 import { broadcastTreeEvent } from "@/lib/realtime";
@@ -17,7 +18,7 @@ export const relationshipsRouter = router({
         treeId: z.cuid(),
         fromId: z.cuid(),
         toId: z.cuid(),
-        type: z.enum(["PARENT_CHILD", "SPOUSE", "PARTNER"]),
+        type: z.enum(["PARENT_CHILD", ...COUPLE_KINDS]),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -53,7 +54,7 @@ export const relationshipsRouter = router({
         throw new TRPCError({ code: "BAD_REQUEST", message: CYCLE_ERROR_MESSAGE });
       }
 
-      // SPOUSE and PARTNER are symmetric, so B→A duplicates A→B.
+      // Couples are symmetric, so B→A duplicates A→B.
       const pairs =
         type === "PARENT_CHILD"
           ? [{ fromId, toId }]
@@ -82,6 +83,45 @@ export const relationshipsRouter = router({
       });
       await broadcastTreeEvent(treeId, "members_changed");
       return created;
+    }),
+
+  /** Changes how a couple is linked, e.g. from spouses to divorced. */
+  setType: protectedProcedure
+    .input(z.object({ relationshipId: z.cuid(), type: z.enum(COUPLE_KINDS) }))
+    .mutation(async ({ ctx, input }) => {
+      const relationship = await db.relationship.findUnique({
+        where: { id: input.relationshipId },
+        include: {
+          from: { select: { firstName: true, lastName: true } },
+          to: { select: { firstName: true, lastName: true } },
+        },
+      });
+      if (!relationship) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Relationship not found" });
+      }
+      const { from, to, ...current } = relationship;
+      await assertTreeAccess(current.treeId, ctx.session.user.id, "EDITOR");
+      if (current.type === "PARENT_CHILD") {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "A parent link can't become a couple" });
+      }
+      if (current.type === input.type) return current;
+
+      const actor = await actorLabel(ctx.session.user.id);
+      const updated = await db.$transaction(async (tx) => {
+        const saved = await tx.relationship.update({
+          where: { id: current.id },
+          data: { type: input.type },
+        });
+        await logActivity(tx, {
+          treeId: current.treeId,
+          actorId: ctx.session.user.id,
+          action: "RELATIONSHIP_UPDATED",
+          description: `${actor} marked ${relationshipPhrase(input.type, from, to)}`,
+        });
+        return saved;
+      });
+      await broadcastTreeEvent(current.treeId, "members_changed");
+      return updated;
     }),
 
   remove: protectedProcedure

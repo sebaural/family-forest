@@ -261,6 +261,20 @@ export function createDemoStore() {
         return relationship;
       },
 
+      setType: ({ relationshipId, type }) => {
+        const current = relationships.find(({ id }) => id === relationshipId);
+        if (!current) throw new DemoError("NOT_FOUND", "Relationship not found");
+        if (current.type === "PARENT_CHILD") {
+          throw new DemoError("BAD_REQUEST", "A parent link can't become a couple");
+        }
+        if (current.type === type) return current;
+        const updated: Relationship = { ...current, type };
+        relationships = relationships.map((other) => (other.id === relationshipId ? updated : other));
+        const phrase = relationshipPhrase(type, findMember(current.fromId), findMember(current.toId));
+        log("RELATIONSHIP_UPDATED", `You marked ${phrase}`);
+        return updated;
+      },
+
       remove: ({ relationshipId }) => {
         const relationship = relationships.find(({ id }) => id === relationshipId);
         if (!relationship) throw new DemoError("NOT_FOUND", "Relationship not found");

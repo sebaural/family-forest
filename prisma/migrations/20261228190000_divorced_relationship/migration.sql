@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "RelType" ADD VALUE 'DIVORCED';

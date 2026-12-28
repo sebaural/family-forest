@@ -9,6 +9,7 @@ export const ACTIVITY_ACTIONS = [
   "MEMBER_UPDATED",
   "MEMBER_DELETED",
   "RELATIONSHIP_ADDED",
+  "RELATIONSHIP_UPDATED",
   "RELATIONSHIP_REMOVED",
 ] as const;
 export type ActivityAction = (typeof ACTIVITY_ACTIONS)[number];

@@ -1,4 +1,5 @@
 import type { RelType } from "@prisma/client";
+import type { CoupleKind } from "@/lib/relationship-kind";
 import { formatLifeYears, memberFullName } from "@/lib/member-format";
 
 // Wording of activity entries, shared by the server and the live demo.
@@ -18,15 +19,21 @@ export function memberLabel(member: MemberLabel, withYears = false): string {
   return years ? `${name} (${years})` : name;
 }
 
+const COUPLE_NOUN: Record<CoupleKind, string> = {
+  SPOUSE: "spouses",
+  PARTNER: "partners",
+  DIVORCED: "divorced",
+};
+
 /** "Jane Doe as parent of Bob Doe" / "Jane Doe and Bob Doe as spouses". */
 export function relationshipPhrase(type: RelType, from: MemberLabel, to: MemberLabel): string {
   if (type === "PARENT_CHILD") return `${memberLabel(from)} as parent of ${memberLabel(to)}`;
-  const kind = type === "SPOUSE" ? "spouses" : "partners";
-  return `${memberLabel(from)} and ${memberLabel(to)} as ${kind}`;
+  return `${memberLabel(from)} and ${memberLabel(to)} as ${COUPLE_NOUN[type]}`;
 }
 
 export const RELATIONSHIP_NOUN: Record<RelType, string> = {
   PARENT_CHILD: "parent link",
   SPOUSE: "spouse link",
   PARTNER: "partner link",
+  DIVORCED: "ex-spouse link",
 };

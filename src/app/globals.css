@@ -28,6 +28,7 @@
   --line-child: #9b4fc4;
   --line-spouse: #16a34a;
   --line-partner: #d97706;
+  --line-divorced: #c2415c;
   --line-active: #e0a526;
 }
 
@@ -53,6 +54,7 @@
   --line-child: #b77ce0;
   --line-spouse: #4ade80;
   --line-partner: #fbbf24;
+  --line-divorced: #fb8ba0;
   --line-active: #f2c14e;
 }
 
