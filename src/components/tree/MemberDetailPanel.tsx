@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { MemberPanel } from "@/components/members/MemberPanel";
 import { MemberAvatar } from "@/components/tree/MemberList";
 import { secondaryButton } from "@/components/ui/styles";
 import { formatLifespan, memberFullName } from "@/lib/member-format";
+import { COUPLE_KINDS, type CoupleKind } from "@/lib/relationship-kind";
 import { buildLineage } from "@/lib/tree-lineage";
 import { lifeStatus } from "@/lib/tree-view-options";
 import { trpc } from "@/trpc/client";
@@ -21,6 +22,12 @@ const dayFormat = new Intl.DateTimeFormat(undefined, {
 function formatDay(date: Date | null): string | null {
   return date ? dayFormat.format(date) : null;
 }
+
+const COUPLE_ROW: Record<CoupleKind, string> = {
+  SPOUSE: "Spouse",
+  PARTNER: "Partner",
+  DIVORCED: "Divorced from",
+};
 
 function PersonChips({
   ids,
@@ -61,8 +68,8 @@ export interface MemberDetailProps {
 }
 
 /**
- * Quick view of a member: dates, spouse, parents and children, with Edit
- * Profile switching to the full form. Shared by the docked desktop panel and
+ * Quick view of a member: dates, spouses, partners and ex-spouses, parents
+ * and children, with Edit Profile switching to the full form. Shared by the docked desktop panel and
  * the mobile bottom sheet.
  */
 export function MemberDetailBody({
@@ -104,6 +111,16 @@ export function MemberDetailBody({
   }
 
   const lineage = buildLineage(relationships.data ?? []);
+  // A row per kind of couple link; "Spouse —" when there are none.
+  const couples = COUPLE_KINDS.map((kind) => ({
+    kind,
+    ids: (relationships.data ?? [])
+      .filter((rel) => rel.type === kind && (rel.fromId === member.id || rel.toId === member.id))
+      .map((rel) => (rel.fromId === member.id ? rel.toId : rel.fromId)),
+  }));
+  const coupleRows = couples.some(({ ids }) => ids.length)
+    ? couples.filter(({ ids }) => ids.length)
+    : couples.filter(({ kind }) => kind === "SPOUSE");
   const memberById = new Map(members.map((person) => [person.id, person]));
   const status = lifeStatus(member);
   const birth = [formatDay(member.birthDate), member.birthPlace].filter(Boolean).join(" · ");
@@ -122,7 +139,7 @@ export function MemberDetailBody({
         </div>
       </div>
 
-      <dl className="grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-2.5 text-sm">
+      <dl className="grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-2.5 text-sm">
         <dt className="text-[color:var(--muted)]">Birth</dt>
         <dd>{birth || "—"}</dd>
         {member.deathDate && (
@@ -131,14 +148,14 @@ export function MemberDetailBody({
             <dd>{formatDay(member.deathDate)}</dd>
           </>
         )}
-        <dt className="text-[color:var(--muted)]">Spouse</dt>
-        <dd>
-          <PersonChips
-            ids={lineage.spousesOf.get(member.id) ?? []}
-            memberById={memberById}
-            onSelect={onSelectMember}
-          />
-        </dd>
+        {coupleRows.map(({ kind, ids }) => (
+          <Fragment key={kind}>
+            <dt className="text-[color:var(--muted)]">{COUPLE_ROW[kind]}</dt>
+            <dd>
+              <PersonChips ids={ids} memberById={memberById} onSelect={onSelectMember} />
+            </dd>
+          </Fragment>
+        ))}
         <dt className="text-[color:var(--muted)]">Parents</dt>
         <dd>
           <PersonChips

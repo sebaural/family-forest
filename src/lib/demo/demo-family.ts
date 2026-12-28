@@ -101,6 +101,15 @@ export const DEMO_PEOPLE: DemoPerson[] = [
     birthPlace: "Brno, Czechia",
   },
   {
+    id: "carol",
+    firstName: "Carol",
+    lastName: "Hughes",
+    gender: "FEMALE",
+    born: "1954-04-30",
+    birthPlace: "Cardiff, Wales",
+    bio: "Sang in Robert's first band. They married young and stayed friends after the divorce.",
+  },
+  {
     id: "daniel",
     firstName: "Daniel",
     lastName: "Bennett",
@@ -173,6 +182,7 @@ export const DEMO_LINKS: [RelType, string, string][] = [
   ["SPOUSE", "walter", "edith"],
   ["SPOUSE", "james", "anna"],
   ["SPOUSE", "robert", "linda"],
+  ["DIVORCED", "robert", "carol"],
   ["SPOUSE", "daniel", "priya"],
   ["PARTNER", "marco", "sofia"],
   ...parents(["thomas", "rosa"], ["anna", "robert"]),
