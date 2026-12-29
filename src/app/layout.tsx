@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Analytics } from "@/components/analytics/Analytics";
 import { TRPCProvider } from "@/components/providers/TRPCProvider";
+import { env } from "@/env";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -35,6 +37,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <TRPCProvider>{children}</TRPCProvider>
+        {env.NEXT_PUBLIC_GTM_ID && <Analytics gtmId={env.NEXT_PUBLIC_GTM_ID} />}
       </body>
     </html>
   );

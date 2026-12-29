@@ -20,6 +20,12 @@ const nextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
+      // These addresses hold private tokens or tree ids, so the next page never gets the full
+      // address as its referrer (analytics would report it). Later rules win.
+      ...["/invite/:path*", "/join/:path*", "/auth/:path*", "/tree/:path*"].map((source) => ({
+        source,
+        headers: [{ key: "Referrer-Policy", value: "strict-origin" }],
+      })),
     ];
   },
 };

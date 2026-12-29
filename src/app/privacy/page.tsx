@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <InfoPage
       title="Privacy Policy"
-      updated="December 26, 2026"
+      updated="December 29, 2026"
       intro="Family history is personal. This page explains what FamilyForest stores, why, who can see it, and how you can remove it."
     >
       <InfoSection title="What we store">
@@ -44,7 +44,11 @@ export default function PrivacyPage() {
           We use this information to run FamilyForest: to sign you in, show and share your trees, keep accounts
           secure, and send emails about your account and trees. You can turn off the optional emails in Settings.
         </p>
-        <p>We show no ads and use no advertising or analytics trackers.</p>
+        <p>
+          We show no ads and use no advertising trackers. If you accept, we use Google Analytics to see how our
+          public pages (home, pricing, demo, privacy, data and contact) are used. It doesn&apos;t run on your family
+          trees, your settings, or the sign-in, invitation and password pages.
+        </p>
       </InfoSection>
 
       <InfoSection title="Who can see your trees">
@@ -74,7 +78,8 @@ export default function PrivacyPage() {
             <strong>Resend:</strong> sends our emails
           </li>
           <li>
-            <strong>Google:</strong> only if you choose to sign in with Google
+            <strong>Google:</strong> sign-in, only if you choose to sign in with Google; and Tag Manager and
+            Analytics on our public pages, only if you accept analytics cookies
           </li>
         </InfoList>
         <p>They may process data in countries other than yours.</p>
@@ -82,7 +87,13 @@ export default function PrivacyPage() {
 
       <InfoSection title="Cookies and browser storage">
         <p>
-          We use cookies to keep you signed in. Your browser also stores display preferences, such as the light or dark theme.
+          We use cookies to keep you signed in. Your browser also stores display preferences, such as the light or dark theme,
+          and your choice about analytics.
+        </p>
+        <p>
+          Google Analytics cookies (their names start with <code>_ga</code>) are set only if you accept them. You
+          can change your mind at any time with &ldquo;Cookie settings&rdquo; at the bottom of any page; declining
+          removes them.
         </p>
       </InfoSection>
 

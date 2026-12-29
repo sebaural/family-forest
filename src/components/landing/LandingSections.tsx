@@ -1,9 +1,11 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { signOutAction } from "@/app/(app)/actions";
+import { CookieSettingsButton } from "@/components/analytics/CookieSettingsButton";
 import { HeroTreeAnimation } from "@/components/landing/HeroTreeAnimation";
 import { Logo } from "@/components/ui/Logo";
 import { primaryButton, secondaryButton } from "@/components/ui/styles";
+import { env } from "@/env";
 
 /** Shared landing-page pieces: card surface, section heading and the "Coming soon" badge. */
 export const landingCard =
@@ -346,6 +348,11 @@ export function LandingFooter({ signedIn }: { signedIn: boolean }) {
             <li>
               <FooterLink href="/contact" label="Contact" />
             </li>
+            {env.NEXT_PUBLIC_GTM_ID && (
+              <li>
+                <CookieSettingsButton className={`${navLink} inline-flex`} />
+              </li>
+            )}
           </ul>
         </nav>
         <nav aria-label="Account">
