@@ -4,7 +4,6 @@ import { TreeDashboard } from "@/components/trees/TreeDashboard";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ONBOARDING_COMPLETE } from "@/lib/onboarding";
-import { canCreateTree } from "@/server/access";
 
 export const metadata: Metadata = {
   title: "Your trees · FamilyForest",
@@ -22,12 +21,8 @@ export default async function DashboardPage({
   // New users with no trees at all go through onboarding first. Anyone who
   // already has a tree (owned or shared) is never interrupted.
   const userId = session.user.id;
-  const [user, canCreate] = await Promise.all([
-    db.user.findUnique({ where: { id: userId }, select: { onboardingStep: true } }),
-    canCreateTree(userId),
-  ]);
-  // Onboarding starts by creating a tree, so it is only for accounts allowed to.
-  if (user && canCreate && user.onboardingStep < ONBOARDING_COMPLETE) {
+  const user = await db.user.findUnique({ where: { id: userId }, select: { onboardingStep: true } });
+  if (user && user.onboardingStep < ONBOARDING_COMPLETE) {
     // Trees awaiting the owner's approval count too: that person was invited and
     // mustn't be pushed into onboarding (which would send them straight back here).
     const trees = await db.familyTree.count({
@@ -45,7 +40,6 @@ export default async function DashboardPage({
   return (
     <TreeDashboard
       userId={userId}
-      canCreateTree={canCreate}
       treeNotFound={searchParams.error === "tree-not-found"}
       awaitingApproval={awaiting.map((entry) => entry.tree.name)}
     />

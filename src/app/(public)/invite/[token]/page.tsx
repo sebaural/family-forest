@@ -6,8 +6,9 @@ import { mutedText, primaryButton, secondaryButton } from "@/components/ui/style
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { hashToken, verifyInviteToken } from "@/lib/invite-token";
+import { NO_INDEX } from "@/lib/seo";
 
-export const metadata = { title: "Invitation · FamilyForest" };
+export const metadata = { title: "Invitation · FamilyForest", robots: NO_INDEX };
 
 const roleLabel = { EDITOR: "an editor", VIEWER: "a viewer" } as const;
 

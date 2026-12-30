@@ -1,10 +1,12 @@
-import type { Metadata } from "next";
 import { InfoLink, InfoList, InfoPage, InfoSection, SupportEmail } from "@/components/landing/InfoPage";
+import { publicMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = publicMetadata({
   title: "Export or delete your data · FamilyForest",
-  description: "Download your family tree as an SVG or JPEG image, or delete people, trees or your whole account.",
-};
+  description:
+    "How to download your family tree from FamilyForest as a PDF, SVG or JPEG, and how to delete people, trees or your whole account.",
+  path: "/data",
+});
 
 export default function DataPage() {
   return (
@@ -13,7 +15,7 @@ export default function DataPage() {
       intro="Your family history is yours. You can take a picture of your tree with you, or remove your data, whenever you like."
     >
       <InfoSection id="export" title="Export your tree">
-        <p>You can download any tree you have access to as an image that looks just like it does in the app:</p>
+        <p>You can download any tree you have access to as a picture that looks just like it does in the app:</p>
         <ol className="list-decimal space-y-2 pl-5 marker:font-medium marker:text-emerald-600">
           <li>
             Open the tree from <InfoLink href="/dashboard">your trees</InfoLink>. It opens in the Graph view.
@@ -22,12 +24,12 @@ export default function DataPage() {
             Open the <strong>Export tree</strong> menu (on a phone, the ⋮ menu).
           </li>
           <li>
-            Choose <strong>SVG image</strong> (stays sharp at any size, good for printing) or{" "}
-            <strong>JPEG image</strong> (easy to share and open anywhere).
+            Choose <strong>SVG image</strong> (stays sharp at any size), <strong>JPEG image</strong> (easy to share
+            and open anywhere) or, for Owners and Editors, <strong>PDF</strong> (ready to print).
           </li>
         </ol>
         <p>
-          The image covers the whole tree, in the light or dark theme you are using. It&apos;s a picture, so it
+          The picture covers the whole tree, in the light or dark theme you are using. It&apos;s a picture, so it
           doesn&apos;t include details that aren&apos;t shown on the cards, such as biographies.
         </p>
       </InfoSection>

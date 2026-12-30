@@ -68,9 +68,12 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
       <div className="relative mx-auto grid max-w-6xl gap-6 px-4 py-4 md:grid-cols-2 md:gap-12 md:py-8">
         <div className="md:flex md:flex-col md:justify-between">
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:-mt-1.5">
-            Start your family tree in minutes. Uncover the stories behind every name.
+            The private online family tree maker for your whole family.
           </h1>
-          <p className="mt-5 max-w-lg text-lg text-gray-600 dark:text-gray-400">
+          <p className="mt-5 max-w-lg text-xl font-semibold">
+            Start your family tree in minutes. Uncover the stories behind every name.
+          </p>
+          <p className="mt-3 max-w-lg text-lg text-gray-600 dark:text-gray-400">
             An interactive family tree builder for private family collaboration, with exports ready to print.
           </p>
           <div className="mt-8 flex flex-wrap items-start gap-3">
@@ -107,7 +110,7 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
 export function Features() {
   return (
     <section id="features" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-4 md:py-8">
-      <SectionHeading title="Built for visual storytellers and family archivists" />
+      <SectionHeading title="Family tree features for storytellers and family archivists" />
       <div className="grid gap-5 md:grid-cols-3">
         <article className={landingCard}>
           <IconBox>
@@ -227,7 +230,7 @@ export function Steps() {
       className="scroll-mt-16 border-y border-gray-200 bg-[var(--canvas)] dark:border-gray-800"
     >
       <div className="mx-auto max-w-6xl px-4 py-4 md:py-8">
-        <SectionHeading title="Three simple steps to preserve your roots" />
+        <SectionHeading title="How to make a family tree in three steps" />
         <ol className="grid gap-5 md:grid-cols-3 md:gap-8">
           {STEPS.map((step, i) => (
             <li key={step.title} className={`${landingCard} flex flex-col`}>
@@ -258,7 +261,7 @@ export function TrustStrip() {
           {[
             "Private: trees are visible only to people you invite",
             "No ads",
-            "Export your tree anytime (SVG/JPEG)",
+            "Export your tree anytime (PDF, SVG or JPEG)",
           ].map((item) => (
             <li key={item} className="flex items-center gap-1.5">
               <Tick /> {item}
@@ -331,6 +334,9 @@ export function LandingFooter({ signedIn }: { signedIn: boolean }) {
             </li>
             <li>
               <FooterLink href="/#pricing" label="Pricing" />
+            </li>
+            <li>
+              <FooterLink href="/#faq" label="Questions" />
             </li>
           </ul>
         </nav>

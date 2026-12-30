@@ -1,13 +1,15 @@
-import type { Metadata } from "next";
 import { AnalyticsOptOut } from "@/components/analytics/AnalyticsOptOut";
 import { InfoLink, InfoList, InfoPage, InfoSection, SupportEmail } from "@/components/landing/InfoPage";
 import { env } from "@/env";
 import { FREE_TERM_DAYS, GRACE_DAYS } from "@/lib/account-lifecycle";
+import { publicMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = publicMetadata({
   title: "Privacy Policy · FamilyForest",
-  description: "What FamilyForest stores about you and your family, who can see it, and how to remove it.",
-};
+  description:
+    "What FamilyForest stores about you and your family tree, why, who can see it, and how to correct or remove it.",
+  path: "/privacy",
+});
 
 // Every statement here describes what the code does. Update it when data, providers or retention change.
 export default function PrivacyPage() {

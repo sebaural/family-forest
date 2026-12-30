@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import {
   InfoLink,
   InfoList,
@@ -7,11 +6,14 @@ import {
   SupportEmail,
   supportEmail,
 } from "@/components/landing/InfoPage";
+import { publicMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = publicMetadata({
   title: "Contact and support · FamilyForest",
-  description: "Get help with your FamilyForest account, your trees or your privacy.",
-};
+  description:
+    "Get help with FamilyForest, the private online family tree maker: your account, your family trees, invitations and privacy requests.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { Faq } from "@/components/landing/Faq";
 import {
   Features,
   FinalCta,
@@ -8,13 +8,16 @@ import {
 } from "@/components/landing/LandingSections";
 import { PricingSection } from "@/components/landing/PricingSection";
 import { SiteShell } from "@/components/landing/SiteShell";
+import { HomeJsonLd } from "@/components/seo/JsonLd";
 import { auth } from "@/lib/auth";
+import { publicMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "FamilyForest: start your family tree in minutes",
+export const metadata = publicMetadata({
+  title: "FamilyForest: private online family tree maker",
   description:
-    "Build an interactive family tree, invite your relatives to add what they know, and export it ready to print. Free for your first year.",
-};
+    "FamilyForest is a private online family tree maker. Build an interactive tree, invite relatives to add what they know, and export it as PDF, SVG or JPEG.",
+  path: "/",
+});
 
 export default async function HomePage() {
   const session = await auth();
@@ -22,12 +25,14 @@ export default async function HomePage() {
 
   return (
     <SiteShell>
+      <HomeJsonLd />
       <main>
         <Hero signedIn={signedIn} />
         <Features />
         <Steps />
         <PricingSection signedIn={signedIn} />
         <TrustStrip />
+        <Faq />
         <FinalCta signedIn={signedIn} />
       </main>
     </SiteShell>

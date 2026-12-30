@@ -1,6 +1,14 @@
 import Link from "next/link";
 import { SiteShell } from "@/components/landing/SiteShell";
 import { mutedText, secondaryButton } from "@/components/ui/styles";
+import { publicMetadata } from "@/lib/seo";
+
+export const metadata = publicMetadata({
+  title: "Family tree maker pricing: free for your first year · FamilyForest",
+  description:
+    "FamilyForest is free for your first year: one family tree with up to 25 people and unlimited viewers. See what happens after the free year.",
+  path: "/pricing",
+});
 
 // Placeholder: plans and checkout arrive with Stripe in Phase 7.
 export default function PricingPage() {

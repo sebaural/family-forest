@@ -3,6 +3,13 @@ import Link from "next/link";
 import { signInWithProvider } from "@/app/auth/sign-in/actions";
 import { SignInForm } from "@/app/auth/sign-in/sign-in-form";
 import { configuredOAuthProviders } from "@/lib/auth.config";
+import { publicMetadata } from "@/lib/seo";
+
+export const metadata = publicMetadata({
+  title: "Sign in · FamilyForest",
+  description: "Sign in to FamilyForest to open your family trees and the trees shared with you.",
+  path: "/auth/sign-in",
+});
 
 type SignInPageProps = {
   searchParams: { callbackUrl?: string; registered?: string; expired?: string; reset?: string };

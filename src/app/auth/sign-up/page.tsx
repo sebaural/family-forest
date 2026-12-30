@@ -1,5 +1,12 @@
 import Link from "next/link";
 import { SignUpForm } from "@/app/auth/sign-up/sign-up-form";
+import { publicMetadata } from "@/lib/seo";
+
+export const metadata = publicMetadata({
+  title: "Create your free family tree account · FamilyForest",
+  description: "Create a FamilyForest account and start a private family tree. Free for your first year, no card needed.",
+  path: "/auth/sign-up",
+});
 
 export default function SignUpPage({
   searchParams,

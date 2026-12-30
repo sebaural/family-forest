@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ForgotPasswordForm } from "@/app/auth/forgot-password/forgot-password-form";
 import { RESET_TTL_MINUTES } from "@/lib/password-reset";
+import { NO_INDEX } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Forgot password · FamilyForest" };
+export const metadata: Metadata = { title: "Forgot password · FamilyForest", robots: NO_INDEX };
 
 export default function ForgotPasswordPage() {
   return (

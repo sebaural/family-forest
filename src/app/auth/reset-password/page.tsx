@@ -3,8 +3,9 @@ import Link from "next/link";
 import { ResetPasswordForm } from "@/app/auth/reset-password/reset-password-form";
 import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 import { findValidResetToken } from "@/lib/password-reset";
+import { NO_INDEX } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Reset password · FamilyForest" };
+export const metadata: Metadata = { title: "Reset password · FamilyForest", robots: NO_INDEX };
 // The token check reads the database on every visit.
 export const dynamic = "force-dynamic";
 

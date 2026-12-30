@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
       // Signed-in pages and APIs have nothing for search engines.
       disallow: ["/api/", "/dashboard", "/tree/", "/settings", "/onboarding", "/invite/"],
     },
-    host: env.NEXT_PUBLIC_APP_URL,
+    sitemap: new URL("/sitemap.xml", env.NEXT_PUBLIC_APP_URL).href,
   };
 }

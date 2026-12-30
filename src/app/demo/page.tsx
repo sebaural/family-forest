@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import { DemoTree } from "@/components/demo/DemoTree";
 import { SiteShell } from "@/components/landing/SiteShell";
 import { auth } from "@/lib/auth";
+import { publicMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Live demo · FamilyForest",
+export const metadata = publicMetadata({
+  title: "Try the family tree maker, no sign-up · FamilyForest",
   description:
-    "Try FamilyForest on a sample family tree, without signing up. Add people, link them and export the tree.",
-};
+    "Try the FamilyForest family tree maker on a sample family, without signing up. Add people, link them and export the tree.",
+  path: "/demo",
+});
 
 export default async function DemoPage() {
   const session = await auth();
