@@ -13,10 +13,18 @@ const LINKS: { href: Route; label: string }[] = [
   { href: "/settings/danger", label: "Danger zone" },
 ];
 
-export function SettingsNav({ showApprovals }: { showApprovals: boolean }) {
+export function SettingsNav({
+  showApprovals,
+  showOwnerDashboard,
+}: {
+  showApprovals: boolean;
+  /** Only the website owner's account; the page itself does the real check. */
+  showOwnerDashboard: boolean;
+}) {
   const pathname = usePathname();
   const waiting = trpc.approvals.count.useQuery(undefined, { enabled: showApprovals }).data ?? 0;
-  const links = showApprovals ? LINKS : LINKS.filter((link) => link.href !== "/settings/approvals");
+  const links = showApprovals ? [...LINKS] : LINKS.filter((link) => link.href !== "/settings/approvals");
+  if (showOwnerDashboard) links.push({ href: "/owner-dashboard", label: "Owner dashboard" });
   return (
     <nav aria-label="Settings">
       <ul className="flex gap-1 overflow-x-auto sm:flex-col">

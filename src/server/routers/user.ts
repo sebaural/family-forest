@@ -7,7 +7,7 @@ import { userPictureOrDefault } from "@/lib/user-picture";
 import { ONBOARDING_COMPLETE } from "@/lib/onboarding";
 import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 import { PHOTO_MAX_BYTES, PHOTO_TYPES, type PhotoContentType } from "@/lib/photo";
-import { getPlan, PLAN_LIMITS } from "@/lib/plan-limits";
+import { getPlan, getPlanLimits } from "@/lib/plan-limits";
 import { avatarPrefix, createPhotoUploadUrl, deletePhotoByUrl } from "@/lib/r2";
 import { broadcastTreeEvent } from "@/lib/realtime";
 import { deleteUserCompletely } from "@/server/account-delete";
@@ -46,10 +46,11 @@ function memberName(name: string, email: string) {
 }
 
 export const userRouter = router({
-  /** The caller's own plan name and its limits. */
+  /** The caller's own plan name, and the limits that apply to them. */
   plan: protectedProcedure.query(async ({ ctx }) => {
-    const plan = await getPlan(ctx.session.user.id);
-    return { plan, ...PLAN_LIMITS[plan] };
+    const userId = ctx.session.user.id;
+    const [plan, limits] = await Promise.all([getPlan(userId), getPlanLimits(userId)]);
+    return { plan, ...limits };
   }),
 
   /** The caller's profile, for the nav, settings and onboarding. */

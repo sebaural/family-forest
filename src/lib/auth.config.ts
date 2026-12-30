@@ -39,7 +39,9 @@ export const authConfig = {
         nextUrl.pathname.startsWith("/tree/") ||
         nextUrl.pathname === "/settings" ||
         nextUrl.pathname.startsWith("/settings/") ||
-        nextUrl.pathname === "/onboarding"
+        nextUrl.pathname === "/onboarding" ||
+        nextUrl.pathname === "/owner-dashboard" ||
+        nextUrl.pathname.startsWith("/owner-dashboard/")
       ) {
         // Returning false redirects to pages.signIn with a callbackUrl.
         return isSignedIn;

@@ -16,6 +16,9 @@ export const env = createEnv({
     R2_PUBLIC_URL: z.url().optional(),
     // Vercel Cron sends it as a Bearer token; cron routes refuse to run without it.
     CRON_SECRET: z.string().min(16).optional(),
+    // The website owner's account id (User.id): the only account that can open
+    // /owner-dashboard. While unset, nobody can.
+    SITE_OWNER_USER_ID: z.cuid().optional(),
     // Resend (invite emails). Without it, invites are shared by copying the link.
     RESEND_API_KEY: z.string().optional(),
     RESEND_FROM: z.string().optional(),
@@ -46,6 +49,7 @@ export const env = createEnv({
     R2_BUCKET: process.env.R2_BUCKET,
     R2_PUBLIC_URL: process.env.R2_PUBLIC_URL,
     CRON_SECRET: process.env.CRON_SECRET,
+    SITE_OWNER_USER_ID: process.env.SITE_OWNER_USER_ID,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     RESEND_FROM: process.env.RESEND_FROM,
     SUPABASE_URL: process.env.SUPABASE_URL,

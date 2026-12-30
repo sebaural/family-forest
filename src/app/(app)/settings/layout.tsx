@@ -4,6 +4,7 @@ import { SettingsClose } from "@/components/settings/SettingsClose";
 import { SettingsNav } from "@/components/settings/SettingsNav";
 import { auth } from "@/lib/auth";
 import { ownsTree } from "@/server/access";
+import { isSiteOwner } from "@/server/site-owner";
 
 export const metadata: Metadata = {
   title: { template: "%s · Settings · FamilyForest", default: "Settings · FamilyForest" },
@@ -22,7 +23,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
           <h1 className="text-xl font-semibold">Settings</h1>
           <SettingsClose />
         </div>
-        <SettingsNav showApprovals={showApprovals} />
+        <SettingsNav showApprovals={showApprovals} showOwnerDashboard={isSiteOwner(session.user.id)} />
       </aside>
       <div className="min-w-0 flex-1">{children}</div>
     </main>
