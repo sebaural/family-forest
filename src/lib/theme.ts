@@ -12,8 +12,10 @@ export function isThemeChoice(value: unknown): value is ThemeChoice {
 /**
  * Runs in <head> before first paint, so a saved dark theme never flashes light.
  * It also keeps "system" in step with the OS while the page is open.
+ * Only the first run in a page load does anything (ThemeInit may start it again).
  */
 export const themeInitScript = `(function(){
+if(window.__ffThemeStarted)return;window.__ffThemeStarted=true;
 var k=${JSON.stringify(THEME_STORAGE_KEY)},m=window.matchMedia("(prefers-color-scheme: dark)");
 function choice(){try{return localStorage.getItem(k)}catch(e){return null}}
 function apply(){var c=choice(),d=c==="dark"||(c!=="light"&&m.matches),r=document.documentElement;
