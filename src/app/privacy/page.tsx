@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { AnalyticsOptOut } from "@/components/analytics/AnalyticsOptOut";
 import { InfoLink, InfoList, InfoPage, InfoSection, SupportEmail } from "@/components/landing/InfoPage";
+import { env } from "@/env";
 import { FREE_TERM_DAYS, GRACE_DAYS } from "@/lib/account-lifecycle";
 
 export const metadata: Metadata = {
@@ -45,7 +47,7 @@ export default function PrivacyPage() {
           secure, and send emails about your account and trees. You can turn off the optional emails in Settings.
         </p>
         <p>
-          We show no ads and use no advertising trackers. If you accept, we use Google Analytics to see how our
+          We show no ads and use no advertising trackers. We use Google Analytics to see how our
           public pages (home, pricing, demo, privacy, data and contact) are used. It doesn&apos;t run on your family
           trees, your settings, or the sign-in, invitation and password pages.
         </p>
@@ -79,7 +81,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Google:</strong> sign-in, only if you choose to sign in with Google; and Tag Manager and
-            Analytics on our public pages, only if you accept analytics cookies
+            Analytics on our public pages, unless you turn analytics off
           </li>
         </InfoList>
         <p>They may process data in countries other than yours.</p>
@@ -91,10 +93,10 @@ export default function PrivacyPage() {
           and your choice about analytics.
         </p>
         <p>
-          Google Analytics cookies (their names start with <code>_ga</code>) are set only if you accept them. You
-          can change your mind at any time with &ldquo;Cookie settings&rdquo; at the bottom of any page; declining
-          removes them.
+          Google Analytics cookies (their names start with <code>_ga</code>) are set when you visit our
+          public pages. You can turn analytics off here at any time, which also removes those cookies.
         </p>
+        {env.NEXT_PUBLIC_GTM_ID && <AnalyticsOptOut />}
       </InfoSection>
 
       <InfoSection title="How long we keep it">

@@ -23,12 +23,11 @@ export type AnalyticsConsent = "granted" | "denied";
 const CONSENT_STORAGE_KEY = "ff:analytics-consent";
 /** Fired on window after the choice changes in this tab (the storage event covers other tabs). */
 const CONSENT_CHANGE_EVENT = "ff:analytics-consent-change";
-/** Fired on window by the footer's "Cookie settings" button. */
-export const OPEN_COOKIE_SETTINGS_EVENT = "ff:open-cookie-settings";
 
 // Holds the choice for this page load when localStorage is blocked.
 let unsavedChoice: AnalyticsConsent | null = null;
 
+/** null means the visitor never chose: analytics is on by default. */
 export function readConsent(): AnalyticsConsent | null {
   try {
     const saved = localStorage.getItem(CONSENT_STORAGE_KEY);
@@ -74,8 +73,8 @@ export function deleteAnalyticsCookies() {
 }
 
 /**
- * Google's standard GTM start, preceded by Consent Mode: the banner asks about
- * analytics only, so everything to do with ads stays denied.
+ * Google's standard GTM start, preceded by Consent Mode: only analytics is
+ * allowed, and everything to do with ads stays denied.
  */
 export function gtmScript(gtmId: string): string {
   return `(function(w,d,i){

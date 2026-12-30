@@ -31,7 +31,7 @@ export const env = createEnv({
     NEXT_PUBLIC_APP_URL: z.url(),
     // Shown on the public Contact, Privacy and Data pages, which say it is missing while unset.
     NEXT_PUBLIC_SUPPORT_EMAIL: z.email().optional(),
-    // Google Tag Manager container, for the public pages. Without it there is no analytics and no banner.
+    // Google Tag Manager container, for the public pages. Without it there is no analytics.
     NEXT_PUBLIC_GTM_ID: z.string().regex(/^GTM-[A-Z0-9]+$/).optional(),
   },
   runtimeEnv: {

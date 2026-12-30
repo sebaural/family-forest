@@ -1,35 +1,31 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { secondaryButton } from "@/components/ui/styles";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   deleteAnalyticsCookies,
   gtmScript,
   isMeasuredHost,
   isMeasuredPath,
-  OPEN_COOKIE_SETTINGS_EVENT,
   readConsent,
-  saveConsent,
   subscribeToConsent,
   type AnalyticsConsent,
 } from "@/lib/analytics";
 
 /**
- * Loads Google Tag Manager on the live site's public pages, and only after the
- * visitor accepts. Elsewhere (localhost, previews) the banner shows but nothing loads.
+ * Loads Google Tag Manager on the live site's public pages, unless the visitor
+ * turned analytics off on the Privacy page. Nothing loads on localhost or previews.
  *
  * Next.js links don't reload the page, so a loaded GTM would follow the visitor
  * into their trees. Leaving the public pages is therefore a full page load, and
  * GTM never starts in a page load that began on a private page (Back could
- * return there). There is no <noscript> tag: it would track without consent.
+ * return there). There is no <noscript> tag: it would ignore the opt-out.
  */
 export function Analytics({ gtmId }: { gtmId: string }) {
   const pathname = usePathname();
   const [startedOnMeasuredPage] = useState(() => isMeasuredPath(pathname));
-  // undefined while rendering on the server and hydrating: show and load nothing yet.
+  // undefined while rendering on the server and hydrating: load nothing yet.
   const consent = useSyncExternalStore<AnalyticsConsent | null | undefined>(
     subscribeToConsent,
     readConsent,
@@ -40,10 +36,11 @@ export function Analytics({ gtmId }: { gtmId: string }) {
 
   useEffect(() => {
     if (!isMeasuredHost(window.location.hostname)) return;
-    if (consent === "granted" && startedOnMeasuredPage && measured) setLoaded(true);
+    if (consent === undefined || consent === "denied") return;
+    if (startedOnMeasuredPage && measured) setLoaded(true);
   }, [consent, startedOnMeasuredPage, measured]);
 
-  // Consent withdrawn here or in another tab: a running GTM only stops with a reload.
+  // Turned off here or in another tab: a running GTM only stops with a reload.
   useEffect(() => {
     if (consent !== "denied") return;
     deleteAnalyticsCookies();
@@ -73,64 +70,10 @@ export function Analytics({ gtmId }: { gtmId: string }) {
   }, [loaded]);
 
   return (
-    <>
-      {loaded && (
-        <Script id="gtm" strategy="afterInteractive">
-          {gtmScript(gtmId)}
-        </Script>
-      )}
-      <ConsentBanner undecided={consent === null && measured} />
-    </>
-  );
-}
-
-function ConsentBanner({ undecided }: { undecided: boolean }) {
-  const [reopened, setReopened] = useState(false);
-  const banner = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const open = () => {
-      setReopened(true);
-      // Already open: move there, since the footer button may be far from it.
-      banner.current?.focus();
-    };
-    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, open);
-    return () => window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, open);
-  }, []);
-
-  useEffect(() => {
-    if (reopened) banner.current?.focus();
-  }, [reopened]);
-
-  if (!undecided && !reopened) return null;
-
-  const choose = (choice: AnalyticsConsent) => {
-    setReopened(false);
-    saveConsent(choice);
-  };
-
-  return (
-    <section
-      ref={banner}
-      tabIndex={-1}
-      aria-label="Analytics cookies"
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-lg border border-gray-300 bg-white p-4 text-sm text-gray-800 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-    >
-      <p>
-        May we use Google Analytics cookies to see how our public pages are used? They never run on your
-        family trees.{" "}
-        <Link href="/privacy" className="font-medium text-emerald-700 underline dark:text-emerald-400">
-          Privacy Policy
-        </Link>
-      </p>
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <button type="button" className={secondaryButton} onClick={() => choose("denied")}>
-          Decline
-        </button>
-        <button type="button" className={secondaryButton} onClick={() => choose("granted")}>
-          Accept
-        </button>
-      </div>
-    </section>
+    loaded && (
+      <Script id="gtm" strategy="afterInteractive">
+        {gtmScript(gtmId)}
+      </Script>
+    )
   );
 }
