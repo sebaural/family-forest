@@ -92,7 +92,7 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
             </Link>
           </div>
           <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600 dark:text-gray-400">
-            {["Private by invitation", "Light & dark themes", "Invite unlimited viewers"].map((item) => (
+            {["Private by invitation", "Light & dark themes", "Invite your relatives"].map((item) => (
               <li key={item} className="flex items-center gap-1.5">
                 <Tick /> {item}
               </li>

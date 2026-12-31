@@ -15,7 +15,7 @@ export const addDays = (date: Date, days: number) => new Date(date.getTime() + d
 export type AccountState = "active" | "expiring" | "readOnly";
 
 export interface SubscriptionLike {
-  plan: "FREE" | "PRO" | "FAMILY";
+  plan: "FREE" | "FAMILY";
   status: "ACTIVE" | "PAST_DUE" | "CANCELED" | "TRIALING";
   currentPeriodEnd: Date | null;
   freeUntil: Date | null;

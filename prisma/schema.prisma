@@ -165,7 +165,6 @@ model Subscription {
 
 enum SubscriptionPlan {
   FREE
-  PRO
   FAMILY
 }
 

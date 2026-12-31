@@ -26,7 +26,7 @@ export function TreeDashboard({
   const ownedCount = trees.data?.filter((tree) => tree.ownerId === userId).length ?? 0;
   const atTreeLimit = plan.data ? ownedCount >= plan.data.trees : false;
   const limitMessage = plan.data
-    ? `Your plan includes ${plan.data.trees} ${plan.data.trees === 1 ? "tree" : "trees"}. Upgrade to Pro to create more.`
+    ? `Your plan includes ${plan.data.trees} ${plan.data.trees === 1 ? "tree" : "trees"}. Upgrade to Family to create more.`
     : undefined;
   const canCreate = !!plan.data && !!trees.data && !atTreeLimit;
 

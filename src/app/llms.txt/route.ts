@@ -16,7 +16,7 @@ export function GET() {
     "## Pricing",
     `- ${FREE_OFFER}\n- ${AFTER_FREE_TERM}`,
     "## Not available yet",
-    "- Paid plans and their prices\n- Print shop for posters and keepsakes\n- GEDCOM import or export",
+    "- The Family plan and its price\n- Print shop for posters and keepsakes\n- GEDCOM import or export",
     "## Questions and answers",
     ...SITE_FAQ.map(({ question, answer }) => `### ${question}\n${answer}`),
     "## Pages",

@@ -16,9 +16,9 @@ export const SITE_NAME = "FamilyForest";
 export const SITE_SUMMARY =
   "FamilyForest is a private online family tree maker. Build an interactive tree, invite relatives to add what they know, and export it as PDF, SVG or JPEG.";
 
-export const FREE_OFFER = `Free for the ${freeTerm}: ${count(free.trees, "tree")}, up to ${free.members} people, ${count(free.collaborators, "editor")} per tree and unlimited viewers. No card needed.`;
+export const FREE_OFFER = `Free for the ${freeTerm}: ${count(free.trees, "tree")}, up to ${free.members} people and ${count(free.collaborators, "editor")} per tree. No card needed.`;
 
-export const AFTER_FREE_TERM = `After the ${freeTerm}, an account needs a paid plan. Without one it becomes read-only for ${GRACE_DAYS} days and is then deleted, together with the trees it owns. We email you ${reminders} days before the ${freeTerm} ends. Paid plans aren't available yet.`;
+export const AFTER_FREE_TERM = `After the ${freeTerm}, an account needs a paid plan. Without one it becomes read-only for ${GRACE_DAYS} days and is then deleted, together with the trees it owns. We email you ${reminders} days before the ${freeTerm} ends. The paid Family plan, with unlimited trees and members, isn't available yet.`;
 
 export const SITE_FEATURES = [
   "Interactive family tree graph with generation lanes and colour-coded relationship lines",

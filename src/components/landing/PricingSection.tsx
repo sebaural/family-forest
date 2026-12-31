@@ -12,7 +12,6 @@ const count = (n: number, one: string, many = `${one}s`) =>
   Number.isFinite(n) ? `${n} ${n === 1 ? one : many}` : `Unlimited ${many}`;
 
 const free = PLAN_LIMITS.FREE;
-const pro = PLAN_LIMITS.PRO;
 const family = PLAN_LIMITS.FAMILY;
 
 type Plan = {
@@ -52,11 +51,10 @@ export function PricingSection({ signedIn }: { signedIn: boolean }) {
         </p>
       ),
       features: [
-        `Up to ${count(free.members, "member")} across your trees`,
+        `Up to ${count(free.members, "member")} across your tree`,
         count(free.trees, "tree"),
         `${count(free.collaborators, "editor")} per tree`,
-        "Unlimited viewers",
-        "PDF, SVG & JPEG export",
+        "SVG & JPEG export",
       ],
       cta: (
         <Link
@@ -70,21 +68,16 @@ export function PricingSection({ signedIn }: { signedIn: boolean }) {
       note: `After the free year, a paid plan keeps your trees; without one the account is read-only for ${GRACE_DAYS} days, then deleted.`,
     },
     {
-      name: "Pro",
+      name: "Family",
       recommended: true,
       price: <ComingSoonPrice />,
       features: [
-        `${count(pro.trees, "tree")} & ${count(pro.members, "member").toLowerCase()}`,
-        `Up to ${count(pro.collaborators, "editor")} per tree`,
+        count(family.trees, "tree"),
+        count(family.members, "member"),
+        `${count(family.collaborators, "editor")} per tree`,
         "Unlimited viewers",
-        "PDF, SVG & JPEG export",
+        "SVG & JPEG export",
       ],
-      cta: <ComingSoonButton />,
-    },
-    {
-      name: "Family",
-      price: <ComingSoonPrice />,
-      features: ["Everything in Pro", `${count(family.collaborators, "editor")} per tree`],
       cta: <ComingSoonButton />,
     },
   ];
@@ -95,7 +88,7 @@ export function PricingSection({ signedIn }: { signedIn: boolean }) {
         title="Flexible plans for casual builders and family reunions"
         subtitle="Start free for a year. No card needed."
       />
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2">
         {plans.map((plan) => (
           <article
             key={plan.name}

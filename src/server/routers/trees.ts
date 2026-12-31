@@ -24,7 +24,7 @@ export const treesRouter = router({
         db.familyTree.count({ where: { ownerId: userId } }),
       ]);
       if (owned >= limits.trees) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "Upgrade to Pro to create more trees" });
+        throw new TRPCError({ code: "FORBIDDEN", message: "Upgrade to Family to create more trees" });
       }
       return db.familyTree.create({
         data: { name: input.name, description: input.description, ownerId: userId },

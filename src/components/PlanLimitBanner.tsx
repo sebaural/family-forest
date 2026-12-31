@@ -15,7 +15,7 @@ export function PlanLimitBanner({ current, limit, resource }: PlanLimitBannerPro
   const singular = { members: "member", trees: "tree", collaborators: "collaborator" }[resource];
   const upgrade = (
     <Link href="/pricing" className="font-medium underline">
-      Upgrade to Pro
+      Upgrade to Family
     </Link>
   );
 
