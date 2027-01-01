@@ -16,8 +16,17 @@ const badge = "rounded bg-gray-100 px-2 py-0.5 text-xs dark:bg-gray-800";
  * Every member's role. Everyone can see it; only the tree's owner can change it.
  * For a member linked to a collaborator it's that account's role (what grants
  * access); otherwise it's stored on the member and applies if they ever join.
+ * `readOnly` shows the role without the owner's control for changing it.
  */
-export function MemberAccessRole({ treeId, member }: { treeId: string; member: Member }) {
+export function MemberAccessRole({
+  treeId,
+  member,
+  readOnly = false,
+}: {
+  treeId: string;
+  member: Member;
+  readOnly?: boolean;
+}) {
   const utils = trpc.useUtils();
   const tree = trpc.trees.get.useQuery({ treeId });
   const [saved, setSaved] = useState(false);
@@ -36,7 +45,7 @@ export function MemberAccessRole({ treeId, member }: { treeId: string; member: M
     ? tree.data.collaborators.find((c) => c.user.id === member.userId)
     : undefined;
   const role: Role = collaborator?.role ?? member.role;
-  const canChange = tree.data.role === "OWNER" && !isTreeOwner;
+  const canChange = !readOnly && tree.data.role === "OWNER" && !isTreeOwner;
 
   return (
     <div className="space-y-1">
@@ -73,8 +82,8 @@ export function MemberAccessRole({ treeId, member }: { treeId: string; member: M
       )}
       {canChange && collaborator && (
         <p className={`text-xs ${mutedText}`}>
-          Editors can add and change people and relationships; viewers can view and add
-          relationships.
+          Editors can add and change people and relationships; viewers can view the
+          tree, edit their own profile and add their own relationships.
         </p>
       )}
       {setRole.error && (

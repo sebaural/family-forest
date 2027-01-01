@@ -15,13 +15,12 @@ import type { CanvasApi } from "@/components/tree-canvas/canvas-api";
 import { DockIcons, MobileDock } from "@/components/tree-canvas/MobileDock";
 import type { ExportFormat } from "@/components/tree-canvas/tree-export";
 import { ExportMenu, useExportActions } from "@/components/tree/ExportMenu";
-import { MemberDetailBody, MemberDetailPanel } from "@/components/tree/MemberDetailPanel";
+import { MemberDialog, type MemberDialogMode } from "@/components/tree/MemberDialog";
 import { MemberList } from "@/components/tree/MemberList";
 import { TreeCanvasLoading, TreeLoading } from "@/components/tree/TreeLoading";
 import { GraphIcon, ListIcon, TreeSearch, ViewOptionsMenu } from "@/components/tree/TreeToolbar";
 import { DeleteTreeDialog, RenameTreeDialog } from "@/components/trees/TreeDialogs";
 import { Dialog } from "@/components/ui/Dialog";
-import { BottomSheet, type SheetSnap } from "@/components/ui/BottomSheet";
 import { KebabMenu, type KebabMenuItem } from "@/components/ui/KebabMenu";
 import { errorText, mutedText, primaryButton, secondaryButton } from "@/components/ui/styles";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -101,6 +100,8 @@ export function TreeWorkspace({
   const { members, isLoading, isLoadingMore, error, refetch } = useTreeMembers(treeId);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Graph only: the selected member's modal. Closing it keeps the card highlighted.
+  const [details, setDetails] = useState<MemberDialogMode | null>(null);
   const [adding, setAdding] = useState(false);
   const [addLink, setAddLink] = useState<MemberLink | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Member | null>(null);
@@ -111,7 +112,6 @@ export function TreeWorkspace({
   const [query, setQuery] = useState("");
   const [matchIndex, setMatchIndex] = useState(-1);
   const [viewOptions, setViewOptions] = useStoredState(demo ? null : viewOptionsKey(treeId), parseOptions);
-  const [sheetSnap, setSheetSnap] = useState<SheetSnap | null>(null);
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const canvasApi = useRef<CanvasApi | null>(null);
   const exportName = tree.data?.name ?? "";
@@ -136,8 +136,6 @@ export function TreeWorkspace({
   useEffect(() => {
     if (lostAccess) router.replace("/dashboard?error=tree-not-found");
   }, [lostAccess, router]);
-
-  const closeDetails = useCallback(() => setSelectedId(null), []);
 
   if (lostAccess) {
     return <p className={`px-4 py-8 ${mutedText}`}>You no longer have access to this tree.</p>;
@@ -187,11 +185,17 @@ export function TreeWorkspace({
 
   const switchView = (next: WorkspaceView) => {
     setSelectedId(null);
+    setDetails(null);
     setView(next);
   };
-  const openMember = (memberId: string) => {
+  const openDetails = (memberId: string, mode: MemberDialogMode = "view") => {
     setSelectedId(memberId);
-    if (isGraph) canvasApi.current?.centerOn(memberId);
+    setDetails(mode);
+  };
+  const closeDetails = () => {
+    setDetails(null);
+    // Phones dim everyone but the selected person's close family; show the whole tree again.
+    if (!isDesktop) setSelectedId(null);
   };
   /** Enter / arrows in the search box: the next match is centred (Graph) or opened (List). */
   const stepMatch = (direction: 1 | -1) => {
@@ -259,16 +263,6 @@ export function TreeWorkspace({
       className="min-w-0 flex-1 md:w-36 md:flex-none lg:w-56 xl:w-72"
     />
   );
-
-  const detailProps = selected && {
-    treeId,
-    member: selected,
-    members,
-    canEdit,
-    photoUploadsEnabled,
-    onClose: closeDetails,
-    onSelectMember: openMember,
-  };
 
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] flex-col">
@@ -377,19 +371,21 @@ export function TreeWorkspace({
               treeId={treeId}
               canEdit={canEdit}
               addMemberButton={addMemberButton}
-              selectedId={selectedId}
+              // Not selectedId: someone just deleted would leave the tree dimmed.
+              selectedId={selected?.id ?? null}
               searchQuery={query}
               viewOptions={viewOptions}
               apiRef={canvasApi}
-              onOpenMember={(member) => setSelectedId(member.id)}
-              onEdit={(member) => setSelectedId(member.id)}
+              onOpenMember={(member) => openDetails(member.id)}
+              onClearSelection={() => setSelectedId(null)}
+              onEdit={(member) => openDetails(member.id, "edit")}
               onAddRelative={(member, as) => {
                 setAddLink({ member, as });
                 setAdding(true);
               }}
               onDelete={setDeleteTarget}
             />
-            {!isDesktop && members.length > 0 && (sheetSnap === null || sheetSnap === "peek") && !selected && (
+            {!isDesktop && members.length > 0 && !(selected && details) && (
               <MobileDock
                 actions={[
                   ...(canEdit
@@ -409,7 +405,6 @@ export function TreeWorkspace({
               />
             )}
           </div>
-          {detailProps && isDesktop && <MemberDetailPanel key={detailProps.member.id} {...detailProps} />}
         </div>
       ) : (
         <div className="flex min-h-0 flex-1">
@@ -465,15 +460,22 @@ export function TreeWorkspace({
         </div>
       )}
 
-      {isGraph && !isDesktop && (
-        <BottomSheet
-          open={detailProps !== null}
+      {isGraph && (
+        <MemberDialog
+          treeId={treeId}
+          member={details ? selected : null}
+          members={members}
+          mode={details ?? "view"}
+          onModeChange={setDetails}
+          canEdit={canEdit}
+          locked={locked}
+          photoUploadsEnabled={photoUploadsEnabled}
           onClose={closeDetails}
-          label={selected ? `${memberFullName(selected)} details` : "Member details"}
-          onSnapChange={setSheetSnap}
-        >
-          {detailProps && <MemberDetailBody key={detailProps.member.id} {...detailProps} />}
-        </BottomSheet>
+          onSelectMember={(memberId) => {
+            openDetails(memberId);
+            canvasApi.current?.centerOn(memberId);
+          }}
+        />
       )}
 
       <Dialog

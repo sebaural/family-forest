@@ -9,13 +9,15 @@ interface DialogProps {
   /**
    * "drawer" slides in from the right; below 640 px it is a full-screen bottom
    * sheet that slides up and closes with a swipe down or its close button.
+   * "wide" is a larger centred modal that scrolls under a fixed title.
    */
-  variant?: "modal" | "drawer";
+  variant?: "modal" | "drawer" | "wide";
   children: React.ReactNode;
 }
 
 const variants = {
   modal: "w-[calc(100%-2rem)] max-w-md rounded-lg p-6",
+  wide: "max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl rounded-lg p-0",
   drawer:
     "ff-drawer m-0 ml-auto h-dvh max-h-none w-full max-w-none p-6 max-sm:mt-auto max-sm:px-4 max-sm:pt-2 sm:max-w-md",
 };
@@ -40,6 +42,9 @@ export function Dialog({ open, onClose, title, variant = "modal", children }: Di
   }, [open]);
 
   const isDrawer = variant === "drawer";
+  const isWide = variant === "wide";
+  /** Has a close button and closes on a backdrop click. */
+  const dismissible = isDrawer || isWide;
   const swipeHandlers = isDrawer
     ? {
         onTouchStart: (event: React.TouchEvent) => {
@@ -63,7 +68,7 @@ export function Dialog({ open, onClose, title, variant = "modal", children }: Di
       }
     : {};
 
-  // A native modal <dialog> ignores backdrop clicks; close drawers on them.
+  // A native modal <dialog> ignores backdrop clicks; close drawers and wide modals on them.
   // Both the press and the release must land outside the panel, so a text
   // selection dragged out of it, or a click in a nested dialog, doesn't close it.
   const isOutside = (event: React.MouseEvent<HTMLDialogElement>) => {
@@ -77,7 +82,7 @@ export function Dialog({ open, onClose, title, variant = "modal", children }: Di
     );
   };
   const pressedOutside = useRef(false);
-  const backdropHandlers = isDrawer
+  const backdropHandlers = dismissible
     ? {
         onPointerDown: (event: React.PointerEvent<HTMLDialogElement>) => {
           pressedOutside.current = isOutside(event);
@@ -110,11 +115,16 @@ export function Dialog({ open, onClose, title, variant = "modal", children }: Di
               <span aria-hidden className="mt-1 h-1.5 w-10 rounded-full bg-gray-300 dark:bg-gray-600" />
             </div>
           )}
-          <div className="mb-4 flex items-start justify-between gap-3" {...swipeHandlers}>
-            <h2 id={titleId} className="text-lg font-semibold">
+          <div
+            className={`flex items-start justify-between gap-3 ${
+              isWide ? "sticky top-0 z-10 bg-background px-4 pb-3 pt-5 sm:px-6" : "mb-4"
+            }`}
+            {...swipeHandlers}
+          >
+            <h2 id={titleId} className="min-w-0 break-words text-lg font-semibold">
               {title}
             </h2>
-            {isDrawer && (
+            {dismissible && (
               <button
                 type="button"
                 onClick={onClose}
@@ -127,7 +137,7 @@ export function Dialog({ open, onClose, title, variant = "modal", children }: Di
               </button>
             )}
           </div>
-          {children}
+          {isWide ? <div className="px-4 pb-6 sm:px-6">{children}</div> : children}
         </>
       )}
     </dialog>

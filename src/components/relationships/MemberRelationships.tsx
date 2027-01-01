@@ -25,7 +25,7 @@ interface MemberRelationshipsProps {
   treeId: string;
   member: Member;
   members: Member[];
-  /** Anyone with access may add relationships (viewers included). */
+  /** Anyone with access may add relationships; viewers only between themselves and someone else. */
   canAdd: boolean;
   /** Changing or removing one stays with owners and editors. */
   canRemove: boolean;
@@ -52,7 +52,15 @@ export function MemberRelationships({
     (relationship) => relationship.fromId === member.id || relationship.toId === member.id,
   );
   const memberById = new Map(members.map((other) => [other.id, other]));
-  const others = useMemo(() => members.filter((other) => other.id !== member.id), [members, member.id]);
+  const tree = trpc.trees.get.useQuery({ treeId });
+  const me = trpc.users.me.useQuery();
+  const myId = me.data?.id;
+  // The server applies the same rule: a viewer must be one of the two people.
+  const onlySelf = tree.data?.role === "VIEWER" && !(myId && member.userId === myId);
+  const others = useMemo(
+    () => members.filter((other) => other.id !== member.id && (!onlySelf || (myId && other.userId === myId))),
+    [members, member.id, onlySelf, myId],
+  );
   const allRelationships = useMemo(() => relationships.data ?? [], [relationships.data]);
   // Only enable the button when at least one member can still be linked.
   const linkable = useMemo(
@@ -67,7 +75,9 @@ export function MemberRelationships({
         {canAdd && (
           <span
             title={
-              others.length === 0
+              onlySelf && !linkable
+                ? "You can only add relationships between yourself and someone else."
+                : others.length === 0
                 ? "Add another member first."
                 : !linkable
                   ? "No one else can be linked to this member."

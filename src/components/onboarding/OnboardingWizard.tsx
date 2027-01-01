@@ -220,7 +220,7 @@ export function OnboardingWizard({
                 className={`${inputClass} w-auto`}
               >
                 <option value="EDITOR">Editor: can add and edit members</option>
-                <option value="VIEWER">Viewer: can only look</option>
+                <option value="VIEWER">Viewer: can look and edit their own profile</option>
               </select>
             </label>
           </fieldset>

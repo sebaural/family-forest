@@ -250,6 +250,18 @@ function DetailsForm({ me }: { me: Me }) {
   );
 }
 
+/** Photo and details in one form, for editing your own profile from a tree. */
+export function ProfileForm() {
+  const me = trpc.users.me.useQuery();
+  if (!me.data) return me.error ? <p className={errorText}>{getErrorMessage(me.error)}</p> : <SettingsLoading />;
+  return (
+    <div className="space-y-6">
+      <AvatarField me={me.data} />
+      <DetailsForm me={me.data} />
+    </div>
+  );
+}
+
 export function ProfileSettings() {
   const me = trpc.users.me.useQuery();
   if (!me.data) return me.error ? <p className={errorText}>{getErrorMessage(me.error)}</p> : <SettingsLoading />;

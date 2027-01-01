@@ -68,11 +68,13 @@ async function settled(container: HTMLElement) {
 export interface TreeCanvasProps extends NodeMenuActions {
   treeId: string;
   canEdit: boolean;
-  /** Opens the member detail panel. */
+  /** Opens the member's info modal. */
   onOpenMember: (member: Member) => void;
+  /** Empty canvas clicked: nobody is selected any more. */
+  onClearSelection: () => void;
   /** Shown in the empty state for OWNER/EDITOR. */
   addMemberButton: React.ReactNode;
-  /** The member whose details are open: highlighted together with their line. */
+  /** The member last opened: highlighted together with their line. */
   selectedId: string | null;
   /** Search box text: matches stand out and everyone else dims. */
   searchQuery: string;
@@ -95,6 +97,7 @@ export function TreeCanvas({
   treeId,
   canEdit,
   onOpenMember,
+  onClearSelection,
   addMemberButton,
   selectedId: openMemberId,
   searchQuery: searchText,
@@ -391,7 +394,10 @@ export function TreeCanvas({
             : undefined
         }
         onMoveStart={closeMenu}
-        onPaneClick={closeMenu}
+        onPaneClick={() => {
+          closeMenu();
+          onClearSelection();
+        }}
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} />
         {viewOptions.showLanes && <GenerationBands lanes={graph.lanes} />}

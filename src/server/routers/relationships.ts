@@ -23,8 +23,8 @@ export const relationshipsRouter = router({
     )
     .mutation(async ({ ctx, input }) => {
       const { treeId, fromId, toId, type } = input;
-      // Viewers may add relationships too; removing one stays with editors.
-      await assertTreeAccess(treeId, ctx.session.user.id, "VIEWER");
+      // Viewers may link only themselves to others; removing a link stays with editors.
+      const { role } = await assertTreeAccess(treeId, ctx.session.user.id, "VIEWER");
 
       if (fromId === toId) {
         throw new TRPCError({
@@ -36,13 +36,19 @@ export const relationshipsRouter = router({
       const [people, edges] = await Promise.all([
         db.member.findMany({
           where: { treeId, id: { in: [fromId, toId] } },
-          select: { id: true, firstName: true, lastName: true, birthDate: true },
+          select: { id: true, firstName: true, lastName: true, birthDate: true, userId: true },
         }),
         db.relationship.findMany({ where: { treeId }, select: { type: true, fromId: true, toId: true } }),
       ]);
       const from = people.find((member) => member.id === fromId);
       const to = people.find((member) => member.id === toId);
       if (!from || !to) throw new TRPCError({ code: "NOT_FOUND", message: "Member not found" });
+      if (role === "VIEWER" && !people.some((member) => member.userId === ctx.session.user.id)) {
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "Viewers can only add relationships between themselves and another member",
+        });
+      }
 
       // The same rules the Add relationship dialog applies.
       const { personId, kind } = edgeAsKind(input);
