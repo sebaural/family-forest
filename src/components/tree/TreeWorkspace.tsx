@@ -22,6 +22,7 @@ import { GraphIcon, ListIcon, TreeSearch, ViewOptionsMenu } from "@/components/t
 import { DeleteTreeDialog, RenameTreeDialog } from "@/components/trees/TreeDialogs";
 import { Dialog } from "@/components/ui/Dialog";
 import { KebabMenu, type KebabMenuItem } from "@/components/ui/KebabMenu";
+import { ScrollArea } from "@/components/ui/ScrollArea";
 import { errorText, mutedText, primaryButton, secondaryButton } from "@/components/ui/styles";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useStoredState } from "@/hooks/useStoredState";
@@ -435,20 +436,26 @@ export function TreeWorkspace({
           <main
             className={
               selected
-                ? "fixed inset-0 z-20 overflow-y-auto bg-background p-4 md:static md:z-auto md:flex-1 md:p-6"
+                ? "fixed inset-0 z-20 bg-background md:relative md:inset-auto md:z-auto md:flex-1"
                 : "hidden flex-1 items-center justify-center p-6 md:flex"
             }
           >
             {selected ? (
-              <MemberPanel
+              <ScrollArea
                 key={selected.id}
-                treeId={treeId}
-                photoUploadsEnabled={photoUploadsEnabled}
-                member={selected}
-                members={members}
-                canEdit={canEdit}
-                onClose={() => setSelectedId(null)}
-              />
+                className="p-4 pr-7 md:px-9 md:py-6"
+                // 1rem right of MemberPanel's centred max-w-2xl column, or the screen edge when there's no room.
+                barClassName="right-0 md:right-[max(0px,calc(50%-22.75rem))]"
+              >
+                <MemberPanel
+                  treeId={treeId}
+                  photoUploadsEnabled={photoUploadsEnabled}
+                  member={selected}
+                  members={members}
+                  canEdit={canEdit}
+                  onClose={() => setSelectedId(null)}
+                />
+              </ScrollArea>
             ) : (
               <p className={mutedText}>
                 {members.length > 0

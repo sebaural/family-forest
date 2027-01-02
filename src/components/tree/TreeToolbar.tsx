@@ -90,7 +90,7 @@ export function TreeSearch({
             onChange("");
           }
         }}
-        placeholder="Search members, places, years…"
+        placeholder="Search members"
         aria-label="Search members"
         aria-describedby={statusId}
         className="h-9 w-full rounded-full border border-gray-300 bg-transparent pl-9 pr-20 text-sm placeholder:text-[color:var(--muted)] focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 dark:border-gray-700 [&::-webkit-search-cancel-button]:hidden"
