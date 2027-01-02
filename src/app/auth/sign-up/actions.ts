@@ -6,11 +6,14 @@ import { z } from "zod";
 import { addDays, FREE_TERM_DAYS } from "@/lib/account-lifecycle";
 import { db } from "@/lib/db";
 import { sendWelcomeEmail } from "@/lib/email";
+import { joinName } from "@/lib/person-name";
 
 export type SignUpResult = { success: true } | { error: string };
 
 const signUpSchema = z.object({
-  name: z.string().trim().min(1, "Name is required."),
+  firstName: z.string().trim().min(1, "First name is required.").max(100, "First name is too long."),
+  middleName: z.string().trim().max(100, "Middle name is too long."),
+  lastName: z.string().trim().min(1, "Last name is required.").max(100, "Last name is too long."),
   email: z.string().trim().toLowerCase().email("Enter a valid email address."),
   password: z.string().min(8, "Password must be at least 8 characters."),
 });
@@ -22,7 +25,9 @@ export async function signUp(
   formData: FormData,
 ): Promise<SignUpResult> {
   const parsed = signUpSchema.safeParse({
-    name: formData.get("name"),
+    firstName: formData.get("firstName"),
+    middleName: formData.get("middleName") ?? "",
+    lastName: formData.get("lastName"),
     email: formData.get("email"),
     password: formData.get("password"),
   });
@@ -30,7 +35,9 @@ export async function signUp(
     return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
   }
 
-  const { name, email, password } = parsed.data;
+  const { firstName, lastName, email, password } = parsed.data;
+  const middleName = parsed.data.middleName || null;
+  const name = joinName({ firstName, middleName, lastName });
 
   const existing = await db.user.findUnique({ where: { email }, select: { id: true } });
   if (existing) return { error: DUPLICATE_EMAIL_ERROR };
@@ -41,6 +48,9 @@ export async function signUp(
     await db.user.create({
       data: {
         name,
+        firstName,
+        middleName,
+        lastName,
         email,
         password: passwordHash,
         subscription: { create: { plan: "FREE", freeUntil: addDays(new Date(), FREE_TERM_DAYS) } },

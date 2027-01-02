@@ -58,7 +58,7 @@ export const treesRouter = router({
       }),
       db.member.findMany({
         where: { treeId: input.treeId },
-        select: { id: true, firstName: true, lastName: true },
+        select: { id: true, firstName: true, middleName: true, lastName: true },
         orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
       }),
       db.treeCollaborator

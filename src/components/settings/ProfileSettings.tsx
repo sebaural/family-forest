@@ -144,11 +144,13 @@ function AvatarField({ me }: { me: Me }) {
   );
 }
 
-type DetailsForm = Record<"name" | "birthDate" | "gender" | "birthPlace" | "bio", string>;
+type DetailsForm = Record<"firstName" | "middleName" | "lastName" | "birthDate" | "gender" | "birthPlace" | "bio", string>;
 
 function toDetailsForm(me: Me): DetailsForm {
   return {
-    name: me.name ?? "",
+    firstName: me.firstName,
+    middleName: me.middleName ?? "",
+    lastName: me.lastName,
     birthDate: toDateInputValue(me.birthDate),
     gender: me.gender ?? "",
     birthPlace: me.birthPlace ?? "",
@@ -187,7 +189,9 @@ function DetailsForm({ me }: { me: Me }) {
         event.preventDefault();
         // Only what changed is sent, so other edits made in a tree aren't undone.
         update.mutate({
-          name: changed("name") ? values.name : undefined,
+          firstName: changed("firstName") ? values.firstName : undefined,
+          middleName: changed("middleName") ? values.middleName.trim() || null : undefined,
+          lastName: changed("lastName") ? values.lastName : undefined,
           birthDate: changed("birthDate")
             ? values.birthDate
               ? fromDateInputValue(values.birthDate)
@@ -199,10 +203,26 @@ function DetailsForm({ me }: { me: Me }) {
         });
       }}
     >
-      <label className="block space-y-1">
-        <span className="text-sm font-medium">Name</span>
-        <input {...field("name")} required maxLength={100} autoComplete="name" />
-      </label>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <label className="block space-y-1">
+          <span className="text-sm font-medium">First name</span>
+          <input {...field("firstName")} required maxLength={100} autoComplete="given-name" />
+        </label>
+        <label className="block space-y-1">
+          <span className="text-sm font-medium">Middle name</span>
+          <input {...field("middleName")} placeholder="Optional" maxLength={100} autoComplete="additional-name" />
+        </label>
+        <label className="block space-y-1">
+          <span className="text-sm font-medium">Last name</span>
+          {/* Older accounts may have none; that doesn't stop them saving other details. */}
+          <input
+            {...field("lastName")}
+            required={current.lastName !== ""}
+            maxLength={100}
+            autoComplete="family-name"
+          />
+        </label>
+      </div>
       <label className="block space-y-1">
         <span className="text-sm font-medium">Email</span>
         <input value={me.email} readOnly aria-describedby="email-note" className={`${inputClass} bg-gray-50 dark:bg-gray-950`} />

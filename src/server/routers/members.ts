@@ -18,6 +18,7 @@ const MAX_LINKS = 20;
 
 const memberInput = z.object({
   firstName: z.string().trim().min(1).max(100),
+  middleName: z.string().trim().max(100).optional(),
   lastName: z.string().trim().min(1).max(100),
   birthDate: z.iso.datetime().optional(),
   deathDate: z.iso.datetime().optional(),
@@ -32,6 +33,7 @@ const memberUpdateInput = memberInput.partial().extend({
   memberId: z.cuid(),
   birthDate: memberInput.shape.birthDate.nullable(),
   deathDate: memberInput.shape.deathDate.nullable(),
+  middleName: memberInput.shape.middleName.nullable(),
   birthPlace: memberInput.shape.birthPlace.nullable(),
   bio: memberInput.shape.bio.nullable(),
   photoUrl: memberInput.shape.photoUrl.nullable(),
@@ -47,7 +49,7 @@ function toDate(value: string | null | undefined) {
 async function getMemberRef(memberId: string) {
   const member = await db.member.findUnique({
     where: { id: memberId },
-    select: { treeId: true, photoUrl: true, firstName: true, lastName: true },
+    select: { treeId: true, photoUrl: true, firstName: true, middleName: true, lastName: true },
   });
   if (!member) throw new TRPCError({ code: "NOT_FOUND", message: "Member not found" });
   return member;
@@ -154,7 +156,7 @@ export const membersRouter = router({
         ? await Promise.all([
             db.member.findMany({
               where: { id: { in: links.map((link) => link.memberId) }, treeId: input.treeId },
-              select: { id: true, firstName: true, lastName: true, birthDate: true },
+              select: { id: true, firstName: true, middleName: true, lastName: true, birthDate: true },
             }),
             db.relationship.findMany({
               where: { treeId: input.treeId },
@@ -179,7 +181,7 @@ export const membersRouter = router({
       }
 
       const actor = await actorLabel(userId);
-      const { treeId, firstName, lastName, birthPlace, bio, birthDate, deathDate, gender } = input;
+      const { treeId, firstName, middleName, lastName, birthPlace, bio, birthDate, deathDate, gender } = input;
       const photoUrl = input.photoUrl && (await optimiseMemberPhoto(treeId, input.photoUrl));
       // An account is at most one person per tree.
       const selfUserId =
@@ -196,6 +198,7 @@ export const membersRouter = router({
             treeId,
             userId: selfUserId,
             firstName,
+            middleName: middleName || null,
             lastName,
             birthPlace,
             bio,
@@ -305,7 +308,7 @@ export const membersRouter = router({
       const userId = ctx.session.user.id;
       const member = await db.member.findUnique({
         where: { id: input.memberId },
-        select: { id: true, treeId: true, userId: true, firstName: true, lastName: true },
+        select: { id: true, treeId: true, userId: true, firstName: true, middleName: true, lastName: true },
       });
       if (!member) throw new TRPCError({ code: "NOT_FOUND", message: "Member not found" });
       const { role: myRole } = await assertTreeAccess(member.treeId, userId, "EDITOR");

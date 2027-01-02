@@ -47,6 +47,7 @@ const tooLong = (max: number) => `Must be ${max} characters or fewer`;
 
 const memberFormSchema = z.object({
   firstName: z.string().trim().min(1, "First name is required").max(100, tooLong(100)),
+  middleName: z.string().trim().max(100, tooLong(100)),
   lastName: z.string().trim().min(1, "Last name is required").max(100, tooLong(100)),
   birthDate: z.string().optional(), // "YYYY-MM-DD"
   deathDate: z.string().optional(),
@@ -61,6 +62,7 @@ type MemberFormValues = z.infer<typeof memberFormSchema>;
 function toFormValues(member?: Member): MemberFormValues {
   return {
     firstName: member?.firstName ?? "",
+    middleName: member?.middleName ?? "",
     lastName: member?.lastName ?? "",
     birthDate: toDateInputValue(member?.birthDate ?? null),
     deathDate: toDateInputValue(member?.deathDate ?? null),
@@ -242,6 +244,7 @@ export function MemberPanel({
       updateMember.mutate({
         memberId: member.id,
         firstName,
+        middleName: values.middleName || null,
         lastName,
         birthDate: birthDate ? fromDateInputValue(birthDate) : null,
         deathDate: death ? fromDateInputValue(death) : null,
@@ -254,6 +257,7 @@ export function MemberPanel({
       addMember.mutate({
         treeId,
         firstName,
+        middleName: values.middleName || undefined,
         lastName,
         birthDate: birthDate ? fromDateInputValue(birthDate) : undefined,
         deathDate: death ? fromDateInputValue(death) : undefined,
@@ -273,15 +277,15 @@ export function MemberPanel({
   const saving = addMember.isPending || updateMember.isPending;
   const photoUrl = form.watch("photoUrl");
   const gender = form.watch("gender");
-  const [firstName, lastName] = form.watch(["firstName", "lastName"]);
+  const [firstName, middleName, lastName] = form.watch(["firstName", "middleName", "lastName"]);
   const saveError = addMember.error ?? updateMember.error;
-  const newName = memberFullName({ firstName, lastName }).trim() || "this member";
+  const newName = memberFullName({ firstName, middleName, lastName }) || "this member";
   // Namesakes are common (a grandson named after his grandfather), so this only informs.
   const namesakes = useMemo(() => {
-    const typed = memberFullName({ firstName: firstName.trim(), lastName: lastName.trim() }).toLowerCase();
+    const typed = memberFullName({ firstName, middleName, lastName }).toLowerCase();
     if (!firstName.trim() || !lastName.trim()) return [];
     return members.filter((other) => other.id !== member?.id && memberFullName(other).toLowerCase() === typed);
-  }, [members, member?.id, firstName, lastName]);
+  }, [members, member?.id, firstName, middleName, lastName]);
   // Each existing member can be linked once; the canvas link already uses one.
   const candidates = useMemo(() => {
     const linkedIds = new Set([link?.member.id, ...pending.map((entry) => entry.member.id)]);
@@ -435,15 +439,18 @@ export function MemberPanel({
                 canEdit={canEdit && photoUploadsEnabled}
               />
             )}
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
               <Field label="First name" error={errors.firstName}>
                 <input {...form.register("firstName")} className={inputClass} />
+              </Field>
+              <Field label="Middle name" error={errors.middleName}>
+                <input {...form.register("middleName")} placeholder="Optional" className={inputClass} />
               </Field>
               <Field label="Last name" error={errors.lastName}>
                 <input {...form.register("lastName")} className={inputClass} />
               </Field>
               {!member && namesakes.length > 0 && (
-                <p role="status" className={`sm:col-span-2 ${mutedText}`}>
+                <p role="status" className={`sm:col-span-3 ${mutedText}`}>
                   There&apos;s already{" "}
                   {namesakes
                     .map((other) => {
@@ -454,6 +461,8 @@ export function MemberPanel({
                   in this tree. That&apos;s fine: dates and family details will tell them apart.
                 </p>
               )}
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Birth date" error={errors.birthDate}>
                 <input type="date" {...form.register("birthDate")} className={inputClass} />
               </Field>

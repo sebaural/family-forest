@@ -2,6 +2,7 @@ import { memberFullName } from "@/lib/member-format";
 
 type Searchable = {
   firstName: string;
+  middleName: string | null;
   lastName: string;
   birthPlace?: string | null;
   birthDate: Date | null;

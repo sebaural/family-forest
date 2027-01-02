@@ -64,6 +64,7 @@ export function createDemoStore() {
     treeId: DEMO_TREE_ID,
     id: person.id,
     firstName: person.firstName,
+    middleName: null,
     lastName: person.lastName,
     gender: person.gender,
     birthDate: utcDay(born),
@@ -129,7 +130,7 @@ export function createDemoStore() {
       get: () => ({
         ...treeRow(),
         members: members
-          .map(({ id, firstName, lastName }) => ({ id, firstName, lastName }))
+          .map(({ id, firstName, middleName, lastName }) => ({ id, firstName, middleName, lastName }))
           .sort((a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName)),
         ownerMemberCount: members.length,
         locked: false,
@@ -167,6 +168,7 @@ export function createDemoStore() {
           id: newId("member"),
           treeId: DEMO_TREE_ID,
           firstName: input.firstName,
+          middleName: input.middleName ?? null,
           lastName: input.lastName,
           gender: input.gender ?? null,
           birthDate: changedDate(input.birthDate, null),
@@ -299,6 +301,9 @@ export function createDemoStore() {
       me: () => ({
         id: DEMO_USER_ID,
         name: "You",
+        firstName: "You",
+        middleName: null,
+        lastName: "",
         email: "",
         birthDate: null,
         birthPlace: null,

@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { ACCOUNT_NAME_SELECT } from "@/lib/person-name";
 import { userPictureOrDefault } from "@/lib/user-picture";
 import { sendAccessApprovedEmail } from "@/lib/email";
 import { broadcastTreeEvent } from "@/lib/realtime";
@@ -85,7 +86,7 @@ export const approvalsRouter = router({
           approvedAt: true,
           role: true,
           tree: { select: { name: true } },
-          user: { select: { id: true, name: true, email: true, ...PROFILE_DETAILS_SELECT } },
+          user: { select: { id: true, email: true, ...ACCOUNT_NAME_SELECT, ...PROFILE_DETAILS_SELECT } },
         },
       });
       if (!pending || pending.approvedAt) {

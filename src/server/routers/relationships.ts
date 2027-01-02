@@ -36,7 +36,7 @@ export const relationshipsRouter = router({
       const [people, edges] = await Promise.all([
         db.member.findMany({
           where: { treeId, id: { in: [fromId, toId] } },
-          select: { id: true, firstName: true, lastName: true, birthDate: true, userId: true },
+          select: { id: true, firstName: true, middleName: true, lastName: true, birthDate: true, userId: true },
         }),
         db.relationship.findMany({ where: { treeId }, select: { type: true, fromId: true, toId: true } }),
       ]);
@@ -98,8 +98,8 @@ export const relationshipsRouter = router({
       const relationship = await db.relationship.findUnique({
         where: { id: input.relationshipId },
         include: {
-          from: { select: { firstName: true, lastName: true } },
-          to: { select: { firstName: true, lastName: true } },
+          from: { select: { firstName: true, middleName: true, lastName: true } },
+          to: { select: { firstName: true, middleName: true, lastName: true } },
         },
       });
       if (!relationship) {
@@ -138,8 +138,8 @@ export const relationshipsRouter = router({
         select: {
           treeId: true,
           type: true,
-          from: { select: { firstName: true, lastName: true } },
-          to: { select: { firstName: true, lastName: true } },
+          from: { select: { firstName: true, middleName: true, lastName: true } },
+          to: { select: { firstName: true, middleName: true, lastName: true } },
         },
       });
       if (!relationship) {

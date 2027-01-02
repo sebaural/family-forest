@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { ACCOUNT_NAME_SELECT, accountName } from "@/lib/person-name";
 import { ONBOARDING_COMPLETE } from "@/lib/onboarding";
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export default async function OnboardingPage() {
 
   const userId = session.user.id;
   const [user, firstTree, sharedCount] = await Promise.all([
-    db.user.findUnique({ where: { id: userId }, select: { name: true, onboardingStep: true } }),
+    db.user.findUnique({ where: { id: userId }, select: { ...ACCOUNT_NAME_SELECT, onboardingStep: true } }),
     db.familyTree.findFirst({
       where: { ownerId: userId },
       orderBy: { createdAt: "asc" },
@@ -30,7 +31,7 @@ export default async function OnboardingPage() {
 
   return (
     <OnboardingWizard
-      name={user.name}
+      name={accountName(user)}
       initialStep={firstTree ? Math.max(user.onboardingStep, 1) : 0}
       initialTreeId={firstTree?.id ?? null}
     />

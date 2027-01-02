@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { ACCOUNT_NAME_SELECT } from "@/lib/person-name";
 import { PUBLIC_USER_SELECT, userPictureOrDefault } from "@/lib/user-picture";
 import {
   isEmailConfigured,
@@ -168,7 +169,7 @@ export const invitationsRouter = router({
             invitedBy: { select: { name: true, email: true } },
           },
         }),
-        db.user.findUniqueOrThrow({ where: { id: userId }, select: { id: true, email: true, name: true, ...PROFILE_DETAILS_SELECT } }),
+        db.user.findUniqueOrThrow({ where: { id: userId }, select: { id: true, email: true, ...ACCOUNT_NAME_SELECT, ...PROFILE_DETAILS_SELECT } }),
       ]);
       if (!invitation || invitation.id !== verified.claims.invitationId) {
         throw new TRPCError({ code: "NOT_FOUND", message: "This invitation is no longer valid" });

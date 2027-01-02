@@ -7,6 +7,7 @@ import { userPictureOrDefault } from "@/lib/user-picture";
 import { ONBOARDING_COMPLETE } from "@/lib/onboarding";
 import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 import { PHOTO_MAX_BYTES, PHOTO_TYPES, type PhotoContentType } from "@/lib/photo";
+import { ACCOUNT_NAME_SELECT, accountName, joinName } from "@/lib/person-name";
 import { getPlan, getPlanLimits } from "@/lib/plan-limits";
 import { avatarPrefix, createPhotoUploadUrl, deletePhotoByUrl } from "@/lib/r2";
 import { broadcastTreeEvent } from "@/lib/realtime";
@@ -16,7 +17,6 @@ import { actorLabel, logActivity, memberLabel } from "@/server/activity";
 import {
   ownMembersWhere,
   PROFILE_DETAILS_SELECT,
-  splitDisplayName,
   type ProfileDetails,
 } from "@/server/collaborator-member";
 import { optimiseAvatar } from "@/server/photo-optimise";
@@ -26,7 +26,7 @@ import { protectedProcedure, router } from "@/server/trpc";
 
 const profileSelect = {
   id: true,
-  name: true,
+  ...ACCOUNT_NAME_SELECT,
   email: true,
   image: true,
   avatarUrl: true,
@@ -38,12 +38,6 @@ const profileSelect = {
   accounts: { select: { provider: true } },
   _count: { select: { trees: true } },
 } as const;
-
-/** A one-word name only sets the first name, so a surname in the tree is kept. */
-function memberName(name: string, email: string) {
-  const { firstName, lastName } = splitDisplayName(name, email);
-  return lastName ? { firstName, lastName } : { firstName };
-}
 
 export const userRouter = router({
   /** The caller's own plan name, and the limits that apply to them. */
@@ -71,6 +65,7 @@ export const userRouter = router({
     const { password, accounts, image, avatarUrl, _count, ...rest } = user;
     return {
       ...rest,
+      ...accountName(user),
       birthDate: rest.birthDate ?? fromTrees("birthDate"),
       birthPlace: rest.birthPlace ?? fromTrees("birthPlace"),
       bio: rest.bio ?? fromTrees("bio"),
@@ -121,7 +116,9 @@ export const userRouter = router({
     .input(
       z
         .object({
-          name: z.string().trim().min(1, "Enter a name").max(100).optional(),
+          firstName: z.string().trim().min(1, "Enter a first name").max(100).optional(),
+          middleName: z.string().trim().max(100).nullable().optional(),
+          lastName: z.string().trim().min(1, "Enter a last name").max(100).optional(),
           avatarUrl: z.url().max(500).nullable().optional(),
           birthDate: z.iso
             .datetime()
@@ -143,7 +140,7 @@ export const userRouter = router({
       const userId = ctx.session.user.id;
       const current = await db.user.findUniqueOrThrow({
         where: { id: userId },
-        select: { avatarUrl: true, email: true },
+        select: { avatarUrl: true, ...ACCOUNT_NAME_SELECT },
       });
 
       let avatarUrl: string | null | undefined;
@@ -170,7 +167,21 @@ export const userRouter = router({
         bio: input.bio === undefined ? undefined : input.bio || null,
         gender: input.gender,
       };
-      const memberData = { ...details, ...(input.name !== undefined && memberName(input.name, current.email)) };
+      const nameChanges = {
+        firstName: input.firstName,
+        middleName: input.middleName === undefined ? undefined : input.middleName || null,
+        lastName: input.lastName,
+      };
+      const memberData = { ...details, ...nameChanges };
+      // The account stores every part plus the full name, so they always agree.
+      const renamed = Object.values(nameChanges).some((part) => part !== undefined);
+      const before = accountName(current);
+      const parts = {
+        firstName: nameChanges.firstName ?? before.firstName,
+        middleName: nameChanges.middleName === undefined ? before.middleName : nameChanges.middleName,
+        lastName: nameChanges.lastName ?? before.lastName,
+      };
+      const accountNameData = renamed && { ...parts, lastName: parts.lastName || null, name: joinName(parts) };
       const syncMembers = Object.values(memberData).some((field) => field !== undefined);
       const ownMembers = syncMembers
         ? await db.member.findMany({
@@ -184,7 +195,7 @@ export const userRouter = router({
       const actor = toUpdate.length ? await actorLabel(userId) : "";
 
       await db.$transaction(async (tx) => {
-        await tx.user.update({ where: { id: userId }, data: { name: input.name, avatarUrl, ...details } });
+        await tx.user.update({ where: { id: userId }, data: { ...accountNameData, avatarUrl, ...details } });
         for (const { id, treeId } of toUpdate) {
           const member = await tx.member.update({ where: { id }, data: memberData });
           await logActivity(tx, {

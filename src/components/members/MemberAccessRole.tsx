@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { errorText, inputClass, mutedText } from "@/components/ui/styles";
+import { memberFullName } from "@/lib/member-format";
 import { getErrorMessage } from "@/lib/trpc-error";
 import { trpc } from "@/trpc/client";
 import type { Member } from "@/trpc/types";
@@ -55,7 +56,7 @@ export function MemberAccessRole({
           <span className={badge}>{ROLE_LABEL.OWNER}</span>
         ) : canChange ? (
           <select
-            aria-label={`Role of ${member.firstName} ${member.lastName}`.trim()}
+            aria-label={`Role of ${memberFullName(member)}`}
             value={setRole.isPending ? setRole.variables.role : role}
             disabled={setRole.isPending}
             onChange={(event) => {

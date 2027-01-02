@@ -13,7 +13,12 @@ datasource db {
 // ── Users ─────────────────────────────────────────────────────────────────
 model User {
   id            String    @id @default(cuid())
+  // The full name, kept in step with the parts below; NextAuth reads and writes it.
   name          String?
+  // null on Google accounts until createUser fills them; see src/lib/person-name.ts.
+  firstName     String?
+  middleName    String?
+  lastName      String?
   email         String    @unique
   emailVerified DateTime?
   image         String?
@@ -180,6 +185,7 @@ model Member {
   id         String     @id @default(cuid())
   treeId     String
   firstName  String
+  middleName String?
   lastName   String
   birthDate  DateTime?
   deathDate  DateTime?

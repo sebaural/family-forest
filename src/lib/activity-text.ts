@@ -6,6 +6,7 @@ import { formatLifeYears, memberFullName } from "@/lib/member-format";
 
 export type MemberLabel = {
   firstName: string;
+  middleName: string | null;
   lastName: string;
   birthDate?: Date | null;
   deathDate?: Date | null;

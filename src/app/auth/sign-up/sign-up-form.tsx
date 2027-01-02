@@ -35,12 +35,36 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string }) {
   return (
     <form action={formAction} className="space-y-4">
       <label className="block space-y-1">
-        <span className="text-sm font-medium">Name</span>
+        <span className="text-sm font-medium">First Name</span>
         <input
-          name="name"
+          name="firstName"
           type="text"
-          autoComplete="name"
+          autoComplete="given-name"
           required
+          maxLength={100}
+          className="w-full rounded border border-gray-300 px-3 py-2 text-gray-900"
+        />
+      </label>
+      <label className="block space-y-1">
+        <span className="text-sm font-medium">
+          Middle Name <span className="font-normal text-gray-500 dark:text-gray-400">(optional)</span>
+        </span>
+        <input
+          name="middleName"
+          type="text"
+          autoComplete="additional-name"
+          maxLength={100}
+          className="w-full rounded border border-gray-300 px-3 py-2 text-gray-900"
+        />
+      </label>
+      <label className="block space-y-1">
+        <span className="text-sm font-medium">Last Name</span>
+        <input
+          name="lastName"
+          type="text"
+          autoComplete="family-name"
+          required
+          maxLength={100}
           className="w-full rounded border border-gray-300 px-3 py-2 text-gray-900"
         />
       </label>

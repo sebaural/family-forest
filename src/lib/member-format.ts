@@ -1,15 +1,14 @@
 import type { Gender } from "@prisma/client";
+import { joinName, type NameParts } from "@/lib/person-name";
 
 // Birth and death dates are calendar dates stored as UTC midnight, so they must
 // be read back in UTC: local-time formatting shows 1 Jan 1980 as 1979 in the US.
 
-type MemberName = { firstName: string; lastName: string };
-
-export function memberFullName({ firstName, lastName }: MemberName): string {
-  return `${firstName} ${lastName}`.trim();
+export function memberFullName(member: NameParts): string {
+  return joinName(member);
 }
 
-export function memberInitials({ firstName, lastName }: MemberName): string {
+export function memberInitials({ firstName, lastName }: Pick<NameParts, "firstName" | "lastName">): string {
   return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
 }
 

@@ -8,6 +8,7 @@ import { addDays, FREE_TERM_DAYS } from "@/lib/account-lifecycle";
 import { authConfig } from "@/lib/auth.config";
 import { db } from "@/lib/db";
 import { sendWelcomeEmail } from "@/lib/email";
+import { splitName } from "@/lib/person-name";
 import { legacyAdoptionOpen } from "@/server/session";
 
 /** Device details for the "Active sessions" list. Best effort: empty outside a request. */
@@ -89,6 +90,11 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
     // email (it doesn't go through the adapter); OAuth users get both here.
     createUser: async ({ user }) => {
       if (!user.id) return;
+      // Google gives one full name; people can correct the parts in Settings.
+      const { firstName, lastName } = splitName(user.name);
+      if (firstName) {
+        await db.user.update({ where: { id: user.id }, data: { firstName, lastName: lastName || null } });
+      }
       await db.subscription.upsert({
         where: { userId: user.id },
         create: {

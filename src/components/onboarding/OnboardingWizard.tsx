@@ -6,17 +6,11 @@ import { useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
 import { errorText, inputClass, mutedText, primaryButton } from "@/components/ui/styles";
 import { fromDateInputValue } from "@/lib/member-format";
+import type { NameParts } from "@/lib/person-name";
 import { getErrorMessage } from "@/lib/trpc-error";
 import { trpc } from "@/trpc/client";
 
 const STEPS = ["Name your tree", "Add yourself", "Invite family"] as const;
-
-function splitName(name: string | null): { first: string; last: string } {
-  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return { first: "", last: "" };
-  if (parts.length === 1) return { first: parts[0]!, last: "" };
-  return { first: parts.slice(0, -1).join(" "), last: parts[parts.length - 1]! };
-}
 
 function Progress({ step }: { step: number }) {
   return (
@@ -54,18 +48,18 @@ export function OnboardingWizard({
   initialStep,
   initialTreeId,
 }: {
-  name: string | null;
+  /** The account's name, to fill in the form. */
+  name: NameParts;
   initialStep: number;
   initialTreeId: string | null;
 }) {
   const router = useRouter();
   const utils = trpc.useUtils();
-  const { first, last } = splitName(name);
   const [step, setStep] = useState(initialStep);
   const [treeId, setTreeId] = useState(initialTreeId);
 
-  const [treeName, setTreeName] = useState(last ? `${last} Family` : "");
-  const [member, setMember] = useState({ firstName: first, lastName: last, birthDate: "" });
+  const [treeName, setTreeName] = useState(name.lastName ? `${name.lastName} Family` : "");
+  const [member, setMember] = useState({ ...name, middleName: name.middleName ?? "", birthDate: "" });
   const [invite, setInvite] = useState({ email: "", role: "EDITOR" as "EDITOR" | "VIEWER" });
 
   const advance = trpc.users.advanceOnboarding.useMutation();
@@ -126,6 +120,7 @@ export function OnboardingWizard({
               .mutateAsync({
                 treeId,
                 firstName: member.firstName.trim(),
+                middleName: member.middleName.trim() || undefined,
                 lastName: member.lastName.trim(),
                 birthDate: member.birthDate ? fromDateInputValue(member.birthDate) : undefined,
                 isSelf: true,
@@ -138,7 +133,7 @@ export function OnboardingWizard({
         >
           <fieldset className="space-y-4">
             <legend className="text-lg font-medium">Add yourself as the first member</legend>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
               <label className="block space-y-1">
                 <span className="text-sm font-medium">First name</span>
                 <input
@@ -147,6 +142,17 @@ export function OnboardingWizard({
                   required
                   maxLength={100}
                   autoComplete="given-name"
+                  className={inputClass}
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-sm font-medium">Middle name</span>
+                <input
+                  value={member.middleName}
+                  onChange={(event) => setMember((m) => ({ ...m, middleName: event.target.value }))}
+                  maxLength={100}
+                  placeholder="Optional"
+                  autoComplete="additional-name"
                   className={inputClass}
                 />
               </label>

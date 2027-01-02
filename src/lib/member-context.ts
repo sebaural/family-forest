@@ -7,7 +7,7 @@ import type { Edge, Kinship, SubjectView } from "@/lib/relationship-rules";
  * the grandson named after him: "father of Leonidas Smolin" vs "son of Leonidas Smolin".
  */
 
-type Named = { id: string; firstName: string; lastName: string; gender?: "MALE" | "FEMALE" | null };
+type Named = { id: string; firstName: string; middleName: string | null; lastName: string; gender?: "MALE" | "FEMALE" | null };
 
 /** Each member's current spouses and partners, not ex-spouses; Kinship only tracks parents and children. */
 export function buildCouples(edges: readonly Edge[]): Map<string, Set<string>> {
